@@ -403,6 +403,28 @@ final class Copilot: ObservableObject {
         }
     }
 
+    /// Rewinds the last assistant turn and retries it with the chosen
+    /// server-advertised provider, model and effort.
+    func retry() {
+        guard let id = task?.id, !running, !sending else { return }
+        let spec = NewAiTask.provider(providerKey, model: providerModel)
+        let chosenEffort = effort
+        let gen = generation
+        sending = true
+        error = nil
+        Task {
+            defer { if gen == generation { sending = false } }
+            do {
+                _ = try await core.retryAiTask(taskId: id, provider: spec, effort: chosenEffort)
+                guard gen == generation else { return }
+                providerDirty = false
+                await reload()
+            } catch {
+                if gen == generation { fail(error) }
+            }
+        }
+    }
+
     /// What an approval shows: from the saved task, or as it arrived live.
     func preview(for approvalId: String) -> ApprovalPreview? {
         if let p = livePreviews[approvalId] { return p }

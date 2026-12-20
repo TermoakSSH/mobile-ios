@@ -326,7 +326,8 @@ struct CopilotPanel: View {
                 providers: copilot.providers,
                 providerKey: copilot.providerKey,
                 providerModel: copilot.providerModel,
-                effort: copilot.effort
+                effort: copilot.effort,
+                onRetry: (copilot.task != nil && !copilot.running && !copilot.sending) ? { copilot.retry() } : nil
             ) { key, model, effort in
                 copilot.selectProvider(key: key, model: model, effort: effort)
             }
@@ -420,6 +421,7 @@ struct AiQuickModelBar: View {
     let providerKey: String?
     let providerModel: String?
     let effort: String?
+    var onRetry: (() -> Void)? = nil
     let onSelect: (String?, String?, String?) -> Void
 
     private var activeProvider: AiProvider? {
@@ -528,6 +530,19 @@ struct AiQuickModelBar: View {
                         )
                     }
                     .accessibilityLabel("ai.effort")
+
+                    if let onRetry {
+                        Button(action: onRetry) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "arrow.clockwise").font(.caption2)
+                                Text("common.retry").font(.caption.weight(.medium)).lineLimit(1)
+                            }
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(Color(.tertiarySystemFill), in: Capsule())
+                            .foregroundColor(.primary)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
         }

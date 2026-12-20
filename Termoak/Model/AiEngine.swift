@@ -97,4 +97,17 @@ extension AccountApi {
         _ = try await apiPost(path: "/api/v1/ai/tasks/\(taskId)/messages", bodyJson: body)
         return try await getAiTask(taskId: taskId)
     }
+
+    /// Rewinds the last assistant turn and retries it with the chosen
+    /// server-advertised provider/model and effort (server 0.8+).
+    func retryAiTask(taskId: String, provider: String?, effort: String?) async throws -> AiTask {
+        let payload: [String: String] = [
+            "provider": provider ?? "",
+            "effort": effort ?? "",
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        let body = String(decoding: data, as: UTF8.self)
+        _ = try await apiPost(path: "/api/v1/ai/tasks/\(taskId)/retry", bodyJson: body)
+        return try await getAiTask(taskId: taskId)
+    }
 }

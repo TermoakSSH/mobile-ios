@@ -613,7 +613,24 @@ struct TaskView: View {
                 providers: providers,
                 providerKey: providerKey,
                 providerModel: providerModel,
-                effort: effort
+                effort: effort,
+                onRetry: (task != nil && task?.isActive != true) ? {
+                    let spec = NewAiTask.provider(providerKey, model: providerModel)
+                    let chosenEffort = effort
+                    problem = nil
+                    Task {
+                        do {
+                            task = try await api.retryAiTask(taskId: taskId, provider: spec, effort: chosenEffort)
+                            providerDirty = false
+                        } catch {
+                            if let p = AiAccessProblem(error) {
+                                problem = p
+                            } else {
+                                self.error = userMessage(error)
+                            }
+                        }
+                    }
+                } : nil
             ) { key, model, eff in
                 providerKey = key
                 providerModel = model
