@@ -943,6 +943,7 @@ private struct TextFileEditor: View {
     @State private var saving = false
     @State private var error: String?
     @State private var discarding = false
+    @State private var previewHighlighted = false
 
     private var changed: Bool { text != file.text }
 
@@ -954,10 +955,20 @@ private struct TextFileEditor: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(8)
                 }
-                TextEditor(text: $text)
-                    .font(.system(.footnote, design: .monospaced))
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
+                if previewHighlighted {
+                    ScrollView {
+                        Text(SyntaxHighlight.attributed(text, filename: file.name))
+                            .font(.system(.footnote, design: .monospaced))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .textSelection(.enabled)
+                            .padding(12)
+                    }
+                } else {
+                    TextEditor(text: $text)
+                        .font(.system(.footnote, design: .monospaced))
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
             }
             .navigationTitle(file.name)
             .navigationBarTitleDisplayMode(.inline)
@@ -965,7 +976,13 @@ private struct TextFileEditor: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("common.cancel") { if changed { discarding = true } else { dismiss() } }
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItemGroup(placement: .confirmationAction) {
+                    Button {
+                        previewHighlighted.toggle()
+                    } label: {
+                        Image(systemName: previewHighlighted ? "pencil" : "paintbrush")
+                    }
+                    .accessibilityLabel("ops.highlight")
                     Button(action: write) {
                         if saving { ProgressView() } else { Text("common.save") }
                     }

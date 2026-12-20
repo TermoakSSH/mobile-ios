@@ -58,6 +58,7 @@ struct HostsView: View {
     @State private var resuming: AccountInfo?
     @State private var managingAccounts = false
     @State private var showingVaults = false
+    @State private var showingCloudSync = false
     @State private var notice: Notice?
     /// A short message at the bottom ("Address copied").
     @State private var toast: String?
@@ -226,6 +227,8 @@ struct HostsView: View {
                         if account.syncing {
                             ProgressView()
                         } else if account.list.contains(where: { $0.status == .active }) && isRoot {
+                            Button { showingCloudSync = true } label: { Image(systemName: "cloud") }
+                                .accessibilityLabel("cloud.title")
                             Button { account.sync() } label: { Image(systemName: "arrow.triangle.2.circlepath") }
                                 .accessibilityLabel("settings.sync")
                         }
@@ -274,6 +277,14 @@ struct HostsView: View {
         .sheet(isPresented: $showingVaults, onDismiss: load) {
             NavigationView { VaultsView(closable: true) }
                 .environmentObject(model).environmentObject(account)
+        }
+        .sheet(isPresented: $showingCloudSync, onDismiss: load) {
+            if let activeAcc = account.list.first(where: { $0.status == .active }) {
+                CloudSyncSheet(api: model.core.api(for: activeAcc.id)) {
+                    load()
+                    account.sync()
+                }
+            }
         }
         .fullScreenCover(item: Binding(get: { filesHost.map(SelectedHost.init) }, set: { filesHost = $0?.host })) { e in
             FilesScreen(core: model.core, title: e.host.displayName,

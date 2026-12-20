@@ -68,12 +68,22 @@ private struct TerminalContent: View {
     @State private var filling: SnippetChoice?
     @State private var showingFiles = false
     @State private var tunnelsHost: SshHost?
+    @State private var monitorOpen = false
+    @State private var opsOpen = false
     /// Teams security: the team certificates of this connection.
     @State private var certificatesOf: SshHost?
 
     /// The host of this terminal (from the stores).
     private var hostRecord: SshHost? {
         session.hostId.flatMap { try? model.core.getHost(id: $0, accountId: session.accountId) }
+    }
+
+    /// Server API for live monitor & Ops when signed in to the host's account.
+    private var opsApi: AccountApi? {
+        guard let h = hostRecord, !h.isTelnet, !session.isTelnet else { return nil }
+        guard let accId = h.accountId ?? session.accountId,
+              account.list.contains(where: { $0.id == accId && $0.status == .active }) else { return nil }
+        return model.core.api(for: accId)
     }
 
     /// The host's team allows the AI (always without a team policy).
@@ -195,6 +205,13 @@ private struct TerminalContent: View {
         .sheet(item: Binding(get: { tunnelsHost.map(SelectedHost.init) }, set: { tunnelsHost = $0?.host })) { e in
             TunnelsView(host: e.host).environmentObject(model)
         }
+        .sheet(isPresented: $opsOpen) {
+            if let h = hostRecord, let api = opsApi {
+                HostOpsSheet(api: api, hostId: h.id, title: session.displayTitle) { cmd in
+                    session.run(cmd)
+                }
+            }
+        }
         .sheet(item: Binding(get: { certificatesOf.map(SelectedHost.init) }, set: { certificatesOf = $0?.host })) { e in
             ConnectionCertificatesView(host: e.host).environmentObject(model)
         }
@@ -238,7 +255,10 @@ private struct TerminalContent: View {
         .onChange(of: settings.fontId) { _ in sessions.applyAppearance() }
         .onChange(of: settings.keyboard) { _ in sessions.applyKeyboard() }
         .onChange(of: settings.optionAsMeta) { _ in sessions.applyAppearance() }
-        .onChange(of: session.id) { _ in finding = false }
+        .onChange(of: session.id) { _ in
+            finding = false
+            monitorOpen = false
+        }
         // The latency every few seconds while this terminal is on screen and
         // connected (again at once when it connects).
         .task(id: "\(session.id)/\(session.state == .connected)") { await session.pollLatency() }
@@ -277,7 +297,7 @@ private struct TerminalContent: View {
     private var shortcutsEnabled: Bool {
         let covered: [Bool] = [
             session.prompt != nil, customizing, showingPeople, sharing, showingActivity, showingFiles,
-            tunnelsHost != nil, filling != nil, sessions.pasteRequest != nil, terminating, quickConnect, showingSettings,
+            tunnelsHost != nil, opsOpen, filling != nil, sessions.pasteRequest != nil, terminating, quickConnect, showingSettings,
             showingShortcuts, closingAll, renaming != nil, sharingRecording != nil, desktop?.covered ?? false,
         ]
         return !covered.contains(true)
@@ -319,6 +339,9 @@ private struct TerminalContent: View {
                 }
                 if sessions.broadcastActive {
                     BroadcastBanner()
+                }
+                if monitorOpen, let h = hostRecord, let api = opsApi {
+                    LiveMonitorStrip(api: api, hostId: h.id) { monitorOpen = false }
                 }
                 // One terminal, or several side by side on an iPad.
                 PaneArea(focused: session) { s in
@@ -656,6 +679,10 @@ private struct TerminalContent: View {
             }
             if let h = host, !h.isTelnet, !session.isTelnet {
                 Button { tunnelsHost = h } label: { Label("common.tunnels", systemImage: "point.3.connected.trianglepath.dotted") }
+                if opsApi != nil {
+                    Button { monitorOpen.toggle() } label: { Label("ops.monitor", systemImage: "waveform.path.ecg") }
+                    Button { opsOpen = true } label: { Label("ops.short", systemImage: "shippingbox") }
+                }
             }
             Divider()
             tabMenu

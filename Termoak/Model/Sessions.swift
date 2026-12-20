@@ -1203,6 +1203,10 @@ final class ServerTerminal: TerminalSession {
     private(set) var closeReason: String?
     /// The first `hello` arrived (who you are is known).
     private var greeted = false
+    /// Silent auto-reconnect attempts on transient network drops (Wi-Fi ↔ cellular).
+    private var autoRetries = 0
+    private var userDisconnected = false
+    private var retryTask: Task<Void, Never>?
     /// Last size of the view: sent only while you can write.
     private var lastSize: (cols: UInt32, rows: UInt32)?
     /// Size of the terminal on the server (read-only guests keep it).
@@ -1256,6 +1260,9 @@ final class ServerTerminal: TerminalSession {
 
     override func start() {
         guard handle == nil, task == nil, ended == nil else { return }
+        userDisconnected = false
+        retryTask?.cancel()
+        retryTask = nil
         if link != nil {
             state = .connecting(String(localized: "share.state.joining"))
         } else {
@@ -1313,7 +1320,9 @@ final class ServerTerminal: TerminalSession {
     override func reconnect() {
         // Sent away for good: there is nothing to reconnect to.
         guard ended == nil else { return }
+        autoRetries = 0
         disconnect()
+        userDisconnected = false
         view.feed(text: "\u{1b}c")
         forgetLine()
         waiting = nil
@@ -1334,6 +1343,9 @@ final class ServerTerminal: TerminalSession {
 
     /// Detaches: the session stays on the server.
     override func disconnect() {
+        userDisconnected = true
+        retryTask?.cancel()
+        retryTask = nil
         task?.cancel()
         task = nil
         handle?.detach()
@@ -1342,6 +1354,9 @@ final class ServerTerminal: TerminalSession {
 
     /// Terminates the session on the server (for everyone).
     func terminate() {
+        userDisconnected = true
+        retryTask?.cancel()
+        retryTask = nil
         guard isOwner else { return }
         if let handle {
             handle.closeSession()
@@ -1432,6 +1447,9 @@ final class ServerTerminal: TerminalSession {
         switch event {
         case .hello(let session):
             greeted = true
+            autoRetries = 0
+            retryTask?.cancel()
+            retryTask = nil
             waiting = nil
             title = session.title.isEmpty ? nil : session.title
             access = session.access
@@ -1540,7 +1558,25 @@ final class ServerTerminal: TerminalSession {
             requests = []
             state = .closed(end.title)
         case .closed:
-            if case .closed = state {} else { state = .closed(String(localized: "terminal.state.server_session_closed")) }
+            if case .closed = state { break }
+            // Transient network drop (Wi-Fi ↔ 4G/5G): transparently re-attach
+            // to the persistent server session with backoff before closing.
+            if !userDisconnected, sessionId != nil, ended == nil, closeReason == nil, autoRetries < 6 {
+                autoRetries += 1
+                let delaysMs: [UInt64] = [800, 1500, 3000, 5000, 8000, 12000]
+                let delayMs = delaysMs[min(autoRetries - 1, delaysMs.count - 1)]
+                handle?.detach()
+                handle = nil
+                state = .connecting(String(localized: "terminal.state.connecting_server"))
+                retryTask?.cancel()
+                retryTask = Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: delayMs * 1_000_000)
+                    guard let self, !Task.isCancelled, !self.userDisconnected, self.ended == nil else { return }
+                    self.start()
+                }
+            } else {
+                state = .closed(String(localized: "terminal.state.server_session_closed"))
+            }
         default:
             break
         }
