@@ -1,8 +1,8 @@
 import TermoakKit
 import SwiftUI
 
-/// Profile tab: the account (or signing in), the AI keys and every setting
-/// of the app and the terminal.
+/// Profile tab: the account (or signing in) and every setting of the app
+/// and the terminal.
 struct SettingsView: View {
     /// In a sheet (⌘, from the terminal): with a Done button.
     var closable = false
@@ -84,9 +84,6 @@ struct SettingsView: View {
                             }
                             .accessibilityIdentifier("settings-security")
                         }
-                        if account.loggedIn == true, let url = URL(string: "\(current.serverUrl)/app/account") {
-                            Button { openURL(url) } label: { Label("settings.web_account", systemImage: "arrow.up.right.square") }
-                        }
                         if current.status == .active { TwoFactorRow(accountId: current.id) }
                         if !account.active.isEmpty {
                             NavigationLink { NotificationSettingsView() } label: {
@@ -99,8 +96,8 @@ struct SettingsView: View {
 
                     if account.loggedIn == true {
                         Section("settings.ai") {
-                            NavigationLink { AiSettingsView() } label: {
-                                Label("settings.ai.keys", systemImage: "sparkles")
+                            NavigationLink { AiMemoriesView(accountId: nil) } label: {
+                                Label("ai.memories", systemImage: "brain.head.profile")
                             }
                         }
                     }

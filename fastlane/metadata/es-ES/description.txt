@@ -24,7 +24,7 @@ COMPARTE TU TERMINAL
 Invita a una persona, a tu equipo o crea un enlace. Por defecto solo pueden mirar; pueden pedirte el teclado y tú decides cuándo darlo y durante cuánto tiempo.
 
 IA QUE PREGUNTA ANTES
-Pide a la IA que investigue un fallo o prepare un despliegue, desde su sección o desde el copiloto junto a tu terminal. Trabaja sola y te pide permiso antes de ejecutar algo delicado, enseñándote el comando exacto, su riesgo y los cambios en cada archivo. Funciona con tus propias claves de API.
+Pide a la IA que investigue un fallo o prepare un despliegue, desde su sección o desde el copiloto junto a tu terminal. Trabaja sola y te pide permiso antes de ejecutar algo delicado, enseñándote el comando exacto, su riesgo y los cambios en cada archivo.
 
 VARIAS CUENTAS
 Usa el servidor oficial termoak.com o tu propio servidor de Termoak, incluso varios a la vez, o guárdalo todo solo en este dispositivo, sin cuenta.

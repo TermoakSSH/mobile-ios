@@ -40,7 +40,6 @@ struct TwoFactorView: View {
             if let error {
                 Section { Text(error).foregroundColor(Brand.red) }
             }
-            webSection
         }
         .navigationTitle("two_factor.title")
         .sheet(isPresented: $sharingCodes) { ActivityView(items: [recoveryCodes.joined(separator: "\n")]) }
@@ -182,14 +181,6 @@ struct TwoFactorView: View {
             Text("two_factor.turn_off")
         } footer: {
             Text("two_factor.turn_off_footer")
-        }
-    }
-
-    @ViewBuilder private var webSection: some View {
-        if let server = info?.serverUrl, let url = URL(string: "\(server)/app/account") {
-            Section {
-                Button { openURL(url) } label: { Label("settings.web_account", systemImage: "arrow.up.right.square") }
-            }
         }
     }
 

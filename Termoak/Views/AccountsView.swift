@@ -107,7 +107,6 @@ struct AccountDetailView: View {
     @EnvironmentObject private var sessions: Sessions
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
 
     @State private var signingIn = false
     @State private var confirmSignOut = false
@@ -230,15 +229,12 @@ struct AccountDetailView: View {
                     }
                 }
 
-                if let url = URL(string: "\(info.serverUrl)/app/account") {
+                if info.status == .active {
                     Section {
-                        if info.status == .active {
-                            TwoFactorRow(accountId: info.id)
-                            NavigationLink { TeamsView(accountId: info.id) } label: {
-                                Label("desktop.section.teams", systemImage: "person.3")
-                            }
+                        TwoFactorRow(accountId: info.id)
+                        NavigationLink { TeamsView(accountId: info.id) } label: {
+                            Label("desktop.section.teams", systemImage: "person.3")
                         }
-                        Button { openURL(url) } label: { Label("settings.web_account", systemImage: "arrow.up.right.square") }
                     }
                 }
 

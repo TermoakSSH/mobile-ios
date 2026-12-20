@@ -27,9 +27,6 @@ struct NewTaskView: View {
     @State private var effort: String?
     @State private var busy = false
     @State private var error: String?
-    /// The error is fixed in Settings → AI.
-    @State private var problem: AiAccessProblem?
-    @State private var showingAiSettings = false
     @State private var hosts: [SshHost] = []
     @State private var groups: [HostGroup] = []
     @FocusState private var typing: Bool
@@ -57,7 +54,6 @@ struct NewTaskView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingAiSettings) { AiSettingsSheet().environmentObject(model) }
         .onAppear(perform: loadHosts)
         .task { providers = try? await api.listAiProviders() }
     }
@@ -226,7 +222,6 @@ struct NewTaskView: View {
         if let error {
             Section {
                 Text(error).foregroundColor(Brand.red)
-                if problem != nil { OpenAiSettingsButton { showingAiSettings = true } }
             }
         }
     }
@@ -280,15 +275,13 @@ struct NewTaskView: View {
         request.planFirst = planFirst
         busy = true
         error = nil
-        problem = nil
         Task {
             defer { busy = false }
             do {
                 _ = try await api.createAiTask(request, mode: mode)
                 dismiss()
             } catch {
-                problem = AiAccessProblem(error)
-                self.error = problem?.message ?? userMessage(error)
+                self.error = AiAccessProblem(error)?.message ?? userMessage(error)
             }
         }
     }

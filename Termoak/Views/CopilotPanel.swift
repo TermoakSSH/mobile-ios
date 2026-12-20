@@ -14,7 +14,6 @@ struct CopilotPanel: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var model: AppModel
     @State private var loggingIn = false
-    @State private var showingAiSettings = false
     @FocusState private var typing: Bool
 
     static var suggestions: [String] {
@@ -52,7 +51,6 @@ struct CopilotPanel: View {
         .sheet(isPresented: $loggingIn) {
             LoginView(welcome: false) {}.environmentObject(account).environmentObject(settings)
         }
-        .sheet(isPresented: $showingAiSettings) { AiSettingsSheet().environmentObject(model) }
         .onAppear {
             copilot.resume()
             updateContext()
@@ -292,15 +290,8 @@ struct CopilotPanel: View {
             if let e = copilot.error {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "exclamationmark.circle")
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(e)
-                        if copilot.accessProblem != nil {
-                            OpenAiSettingsButton { showingAiSettings = true }
-                                .font(.caption.weight(.semibold))
-                                .foregroundColor(.accentColor)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(e)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Button { copilot.error = nil } label: { Image(systemName: "xmark").font(.caption) }
                 }
                 .font(.caption)

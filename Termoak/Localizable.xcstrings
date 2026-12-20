@@ -3886,13 +3886,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This month's AI credit is used up. Add your own API key in Settings → AI to keep going."
+            "value": "This account has reached this month's AI usage limit."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se ha agotado el crédito de IA de este mes. Añade tu propia clave de API en Ajustes → IA para seguir."
+            "value": "Esta cuenta ha alcanzado el límite mensual de uso de IA."
           }
         }
       }
@@ -3902,29 +3902,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan doesn't include the server's AI. Add your own API key in Settings → AI."
+            "value": "AI is not enabled for this account on this server."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu plan no incluye la IA del servidor. Añade tu propia clave de API en Ajustes → IA."
-          }
-        }
-      }
-    },
-    "ai.error.open_settings": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open AI settings"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir ajustes de IA"
+            "value": "La IA no está activada para esta cuenta en este servidor."
           }
         }
       }
@@ -4726,13 +4710,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It needs your own API key: add it in Settings → AI."
+            "value": "Not enabled for this account."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Necesita tu propia clave de API: añádela en Ajustes → IA."
+            "value": "No activado para esta cuenta."
           }
         }
       }
@@ -4742,13 +4726,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan doesn't include it."
+            "value": "Not available on this account."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu plan no lo incluye."
+            "value": "No disponible en esta cuenta."
           }
         }
       }
@@ -13929,13 +13913,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Your plan allows %arg private network. Delete it or change your plan to add more."
+                      "value": "This account allows %arg private network. Delete it to add another."
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Your plan allows %arg private networks. Delete one or change your plan to add more."
+                      "value": "This account allows %arg private networks. Delete one to add another."
                     }
                   }
                 }
@@ -13957,13 +13941,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Tu plan permite %arg red privada. Bórrala o cambia de plan para añadir más."
+                      "value": "Esta cuenta permite %arg red privada. Bórrala para añadir otra."
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Tu plan permite %arg redes privadas. Borra alguna o cambia de plan para añadir más."
+                      "value": "Esta cuenta permite %arg redes privadas. Borra alguna para añadir otra."
                     }
                   }
                 }
@@ -13978,13 +13962,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan does not allow more private networks."
+            "value": "You have reached the private network limit for this account."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu plan no permite más redes privadas."
+            "value": "Has alcanzado el límite de redes privadas de esta cuenta."
           }
         }
       }
@@ -29741,13 +29725,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You are using all the networks of your plan. Delete one or change your plan to add more."
+            "value": "You have reached the private network limit for this account. Delete one to add another."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estás usando todas las redes de tu plan. Borra alguna o cambia de plan para añadir más."
+            "value": "Has alcanzado el límite de redes privadas de esta cuenta. Borra alguna para añadir otra."
           }
         }
       }
@@ -29757,13 +29741,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Networks in your plan"
+            "value": "Private networks"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redes de tu plan"
+            "value": "Redes privadas"
           }
         }
       }
@@ -29773,7 +29757,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Networks in your vaults and in the vaults of teams you own count towards your plan."
+            "value": "Networks in your vaults and in the vaults of teams you own count towards this limit."
           }
         },
         "es": {
@@ -32216,422 +32200,6 @@
         }
       }
     },
-    "settings.ai.credit.left %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ left"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quedan %@"
-          }
-        }
-      }
-    },
-    "settings.ai.credit.spent %@ %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ of %2$@ spent this month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ de %2$@ gastados este mes"
-          }
-        }
-      }
-    },
-    "settings.ai.delete.message": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The AI will stop using it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La IA dejará de usarla."
-          }
-        }
-      }
-    },
-    "settings.ai.delete.title %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete your %@ key?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Borrar tu clave de %@?"
-          }
-        }
-      }
-    },
-    "settings.ai.deleted": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Key deleted"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clave borrada"
-          }
-        }
-      }
-    },
-    "settings.ai.key.none": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No key saved"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin clave guardada"
-          }
-        }
-      }
-    },
-    "settings.ai.key.placeholder": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "API key"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clave de API"
-          }
-        }
-      }
-    },
-    "settings.ai.key.replace": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New API key (replaces the saved one)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nueva clave de API (sustituye a la guardada)"
-          }
-        }
-      }
-    },
-    "settings.ai.key.saved": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Key saved"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clave guardada"
-          }
-        }
-      }
-    },
-    "settings.ai.keys": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "API keys and credit"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claves de API y crédito"
-          }
-        }
-      }
-    },
-    "settings.ai.model": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Model"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelo"
-          }
-        }
-      }
-    },
-    "settings.ai.model.choose": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a model"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elegir un modelo"
-          }
-        }
-      }
-    },
-    "settings.ai.model.default": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provider's default"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Predeterminado del proveedor"
-          }
-        }
-      }
-    },
-    "settings.ai.no_providers": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This server doesn't accept API keys of your own."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este servidor no admite claves de API propias."
-          }
-        }
-      }
-    },
-    "settings.ai.privacy": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keys are stored encrypted on the server and are never shown again: only their last 4 characters."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las claves se guardan cifradas en el servidor y no se vuelven a mostrar: solo sus 4 últimos caracteres."
-          }
-        }
-      }
-    },
-    "settings.ai.saved": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Key saved"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clave guardada"
-          }
-        }
-      }
-    },
-    "settings.ai.spent %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ spent this month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ gastados este mes"
-          }
-        }
-      }
-    },
-    "settings.ai.status": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan"
-          }
-        }
-      }
-    },
-    "settings.ai.status.add_key": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your plan doesn't include the server's AI: add a key below to use it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu plan no incluye la IA del servidor: añade una clave abajo para usarla."
-          }
-        }
-      }
-    },
-    "settings.ai.status.keys_first": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your keys are used first and don't spend credit"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus claves se usan primero y no gastan crédito"
-          }
-        }
-      }
-    },
-    "settings.ai.status.own_keys": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI runs with your own API keys"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La IA funciona con tus propias claves de API"
-          }
-        }
-      }
-    },
-    "settings.ai.status.server": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your plan includes the server's AI"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu plan incluye la IA del servidor"
-          }
-        }
-      }
-    },
-    "settings.ai.test": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probar"
-          }
-        }
-      }
-    },
-    "settings.ai.test.failed %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The key didn't work: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La clave no ha funcionado: %@"
-          }
-        }
-      }
-    },
-    "settings.ai.test.ok": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The key works"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La clave funciona"
-          }
-        }
-      }
-    },
-    "settings.ai.test.rejected": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The provider rejected the key: check it"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El proveedor ha rechazado la clave: revísala"
-          }
-        }
-      }
-    },
     "settings.ai_fix_chip": {
       "localizations": {
         "en": {
@@ -33508,22 +33076,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · motor %2$@"
-          }
-        }
-      }
-    },
-    "settings.web_account": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "My account on the web"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mi cuenta en la web"
           }
         }
       }

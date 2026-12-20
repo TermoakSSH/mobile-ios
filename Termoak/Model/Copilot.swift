@@ -36,12 +36,7 @@ final class Copilot: ObservableObject {
     @Published var mode: AiPermissionMode = .ask
     @Published var draft = ""
     @Published private(set) var sending = false
-    @Published var error: String? {
-        didSet { accessProblem = nil }
-    }
-    /// The current error is fixed in Settings → AI (no key of your own, or
-    /// this month's credit is spent). Set by `fail(_:)` after `error`.
-    @Published private(set) var accessProblem: AiAccessProblem?
+    @Published var error: String?
     /// Sent messages that do not appear in the saved conversation yet.
     @Published private(set) var pending: [String] = []
     @Published private(set) var live: [LiveItem] = []
@@ -540,13 +535,9 @@ final class Copilot: ObservableObject {
 
     // ----- Helpers -----
 
-    /// Shows an error; a missing AI key or a spent credit gets its own
-    /// message and the button to Settings → AI.
+    /// Shows an error, translating AI access errors into neutral messages.
     private func fail(_ error: Error) {
-        let problem = AiAccessProblem(error)
-        self.error = problem?.message ?? userMessage(error)
-        // After `error`: its didSet clears it.
-        accessProblem = problem
+        self.error = AiAccessProblem(error)?.message ?? userMessage(error)
     }
 
     /// Tells the AI that the terminal is now another session.

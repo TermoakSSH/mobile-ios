@@ -24,7 +24,7 @@ SHARE YOUR TERMINAL
 Invite a person, your team or create a link. By default they can only watch; they can ask for the keyboard and you decide when to give it and for how long.
 
 AI THAT ASKS FIRST
-Ask the AI to investigate a failure or prepare a deployment, from its own section or from the copilot next to your terminal. It works on its own and asks for your approval before running anything sensitive, showing the exact command, its risk and the changes to each file. Works with your own API keys.
+Ask the AI to investigate a failure or prepare a deployment, from its own section or from the copilot next to your terminal. It works on its own and asks for your approval before running anything sensitive, showing the exact command, its risk and the changes to each file.
 
 SEVERAL ACCOUNTS
 Use the official server termoak.com or your own Termoak server, even several at once, or keep everything on this device only, without an account.

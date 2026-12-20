@@ -1,8 +1,8 @@
 import TermoakKit
 import Foundation
 
-/// AI errors that are fixed in Settings → AI: the plan has no server AI and
-/// there is no API key of your own, or this month's credit is spent.
+/// AI availability errors returned by the server, translated into neutral
+/// localized messages (API keys are configured on the server, not in the iOS app).
 enum AiAccessProblem: Equatable {
     case keyRequired
     case budgetExceeded

@@ -490,9 +490,7 @@ struct TaskView: View {
     @State private var task: AiTask?
     @State private var message = ""
     @State private var error: String?
-    /// Sending failed for a reason fixed in Settings → AI.
     @State private var problem: AiAccessProblem?
-    @State private var showingAiSettings = false
     @State private var savingRunbook = false
     @State private var runbookSaved = false
     @State private var deleting = false
@@ -584,25 +582,21 @@ struct TaskView: View {
             }
         }
         .onReceive(account.changes) { kind in if kind == "ai" { Task { await load() } } }
-        .sheet(isPresented: $showingAiSettings) { AiSettingsSheet().environmentObject(model) }
         .alert("common.error", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("common.ok", role: .cancel) {}
         } message: { Text(error ?? "") }
     }
 
-    /// The reply box (with the error that is fixed in Settings → AI).
+    /// The reply box.
     private var composer: some View {
         VStack(spacing: 0) {
             Divider()
             if let problem {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "exclamationmark.circle").foregroundColor(Brand.red)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(problem.message).foregroundColor(Brand.red)
-                        OpenAiSettingsButton { showingAiSettings = true }
-                            .font(.footnote.weight(.semibold))
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(problem.message)
+                        .foregroundColor(Brand.red)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Button { self.problem = nil } label: { Image(systemName: "xmark").font(.caption) }
                         .foregroundColor(.secondary)
                 }
