@@ -1961,7 +1961,7 @@ final class Sessions: ObservableObject {
     }
 
     static func onServer(_ host: SshHost, strict: Bool, teamCertificate: Bool) -> Bool {
-        AccessRules.route(host.access.level, strict: strict, telnet: host.isTelnet, teamCertificateUsable: teamCertificate) == .server
+        AccessRules.route(host.access?.level ?? .manager, strict: strict, telnet: host.isTelnet, teamCertificateUsable: teamCertificate) == .server
     }
 
     /// "Team certificate" applies to the host (its own or its nearest

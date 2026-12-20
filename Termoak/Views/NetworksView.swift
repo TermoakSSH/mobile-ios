@@ -1711,7 +1711,7 @@ struct NetworkFormView: View {
             error = p.text
             return
         }
-        let secret: SecretChange
+        let secret: NetworkSecretChange
         if keyMode == .new && !key.isEmpty { secret = .set(key) } else if keyMode == .remove { secret = .clear } else { secret = .keep }
         let h = hostname.trimmingCharacters(in: .whitespaces)
         let ts = TsConfig(controlUrl: url, hostname: h.isEmpty ? nil : h, tags: tags,
@@ -1759,7 +1759,7 @@ struct NetworkFormView: View {
             error = p.text
             return
         }
-        let secret: SecretChange
+        let secret: NetworkSecretChange
         if keyMode == .new && !tok.isEmpty { secret = .set(tok) } else if keyMode == .remove { secret = .clear } else { secret = .keep }
         let zt = ZtConfig(networkId: ztNetworkId.trimmingCharacters(in: .whitespaces).lowercased(), centralUrl: url)
         let body = Networks.zerotierBody(base: editing?.json, vaultId: editing == nil ? vaultId : nil, name: String(trimmed.prefix(100)),

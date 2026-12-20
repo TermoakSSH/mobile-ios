@@ -120,7 +120,7 @@ struct ZtConfig: Equatable {
 }
 
 /// What an update does with the stored secret (Tailscale's auth key or ZeroTier's API token).
-enum SecretChange: Equatable {
+enum NetworkSecretChange: Equatable {
     /// No `secret` in the body: the stored one stays.
     case keep
     /// `secret: {auth_key}` (Tailscale) or `secret: {api_token}` (ZeroTier).
@@ -763,7 +763,7 @@ enum Networks {
     /// description, kind and settings; the secret as `secret` says (`keep`:
     /// no `secret`, `set`: `{auth_key}`, `clear`: `null`).
     static func tailscaleBody(base: String?, vaultId: String?, name: String, description: String,
-                              ts: TsConfig, secret: SecretChange) -> String {
+                              ts: TsConfig, secret: NetworkSecretChange) -> String {
         var o = base.flatMap(object) ?? [:]
         o["id"] = nil
         o["name"] = name
@@ -826,7 +826,7 @@ enum Networks {
 
     /// Body of a ZeroTier network's create (`vaultId` set) or update (the whole network as read in `base`).
     static func zerotierBody(base: String?, vaultId: String?, name: String, description: String,
-                             zt: ZtConfig, secret: SecretChange) -> String {
+                             zt: ZtConfig, secret: NetworkSecretChange) -> String {
         var o = base.flatMap(object) ?? [:]
         o["id"] = nil
         o["name"] = name
