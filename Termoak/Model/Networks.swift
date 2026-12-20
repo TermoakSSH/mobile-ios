@@ -112,11 +112,18 @@ struct TsConfig: Equatable {
     var ephemeral: Bool? = nil
 }
 
-/// What an update does with the stored secret (Tailscale's auth key).
+/// ZeroTier settings of a network (`zerotier`).
+struct ZtConfig: Equatable {
+    var networkId: String = ""
+    /// `nil`: ZeroTier Central (`https://api.zerotier.com`); otherwise a self-hosted controller URL.
+    var centralUrl: String? = nil
+}
+
+/// What an update does with the stored secret (Tailscale's auth key or ZeroTier's API token).
 enum SecretChange: Equatable {
     /// No `secret` in the body: the stored one stays.
     case keep
-    /// `secret: {auth_key}`.
+    /// `secret: {auth_key}` (Tailscale) or `secret: {api_token}` (ZeroTier).
     case set(String)
     /// `secret: null` removes it (`{}` would store an empty secret and
     /// `has_secret` would stay true).
@@ -126,6 +133,20 @@ enum SecretChange: Equatable {
 /// Why Tailscale settings can't be saved (the core's rules, checked again by the server).
 enum TsProblem: Equatable {
     case controlUrlMissing, controlUrl, hostname, tags, tagsMax, authKey, keyMissing
+}
+
+/// Why ZeroTier settings can't be saved (the core's rules, checked again by the server).
+enum ZtProblem: Equatable {
+    case networkId, centralUrl, apiToken, tokenMissing
+}
+
+/// What happened to a ZeroTier network, as the screens say it (the texts are in NetworkBook.swift).
+enum ZerotierMessage: Equatable {
+    case approval(String)
+    case networkError(name: String, reason: String)
+    case timeout
+    case limit
+    case unsupported
 }
 
 /// A host of a vault as the devices list sees it (to mark devices already added).
@@ -171,9 +192,12 @@ struct NetworkItem: Identifiable, Equatable {
     var json: String
     /// Tailscale settings (kind `tailscale`).
     var tailscale: TsConfig? = nil
+    /// ZeroTier settings (kind `zerotier`).
+    var zerotier: ZtConfig? = nil
 
     var isWireguard: Bool { kind == Networks.wireguard }
     var isTailscale: Bool { kind == Networks.tailscale }
+    var isZerotier: Bool { kind == Networks.zerotier }
 }
 
 /// A device of a network (`GET /networks/{id}/peers`); WireGuard: its
@@ -600,6 +624,9 @@ enum Networks {
             tailscale: (o["tailscale"] as? [String: Any]).map { t in
                 TsConfig(controlUrl: str(t, "control_url"), hostname: str(t, "hostname"), tags: strings(t["tags"]),
                          ephemeral: t["ephemeral"] as? Bool)
+            },
+            zerotier: (o["zerotier"] as? [String: Any]).map { z in
+                ZtConfig(networkId: z["network_id"] as? String ?? "", centralUrl: str(z, "central_url"))
             }
         )
     }
@@ -770,6 +797,84 @@ enum Networks {
     /// The node's address and the devices it sees ("100.64.0.3 · 4 devices"); `devices` makes the count's text.
     static func tailnetSummary(_ s: NetStatus, devices: (Int) -> String) -> String {
         ([s.nodeAddresses.first, devices(s.peerCount ?? 0)].compactMap { $0 }).joined(separator: " · ")
+    }
+
+    // MARK: ZeroTier
+
+    /// What stops saving ZeroTier settings and an optional API token (the core's rules).
+    static func zerotierProblem(networkId: String, centralUrl: String?, apiToken: String?) -> ZtProblem? {
+        let id = networkId.trimmingCharacters(in: .whitespaces)
+        if !matches(id, "^[0-9A-Fa-f]{16}$") { return .networkId }
+        if let centralUrl {
+            let url = centralUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !url.isEmpty {
+                let rest: Substring
+                if url.hasPrefix("https://") { rest = url.dropFirst(8) } else if url.hasPrefix("http://") { rest = url.dropFirst(7) } else { return .centralUrl }
+                let authority = rest.split(separator: "/", omittingEmptySubsequences: false).first ?? ""
+                if authority.isEmpty || authority.contains("@") || url.contains("?") || url.contains("#")
+                    || url.unicodeScalars.contains(where: { CharacterSet.whitespacesAndNewlines.contains($0) || CharacterSet.controlCharacters.contains($0) }) {
+                    return .centralUrl
+                }
+            }
+        }
+        if let tok = apiToken?.trimmingCharacters(in: .whitespaces), !tok.isEmpty,
+           tok.count > 1024 || tok.unicodeScalars.contains(where: { $0.value < 0x21 || $0.value > 0x7e }) {
+            return .apiToken
+        }
+        return nil
+    }
+
+    /// Body of a ZeroTier network's create (`vaultId` set) or update (the whole network as read in `base`).
+    static func zerotierBody(base: String?, vaultId: String?, name: String, description: String,
+                             zt: ZtConfig, secret: SecretChange) -> String {
+        var o = base.flatMap(object) ?? [:]
+        o["id"] = nil
+        o["name"] = name
+        o["description"] = description
+        o["kind"] = zerotier
+        var z = o["zerotier"] as? [String: Any] ?? [:]
+        z["network_id"] = zt.networkId.trimmingCharacters(in: .whitespaces).lowercased()
+        let url = zt.centralUrl.map(cleanControlUrl).flatMap { $0.isEmpty ? nil : $0 }
+        z["central_url"] = url.map { $0 as Any } ?? NSNull()
+        o["zerotier"] = z
+        if let vaultId { o["vault_id"] = vaultId }
+        switch secret {
+        case .keep: o["secret"] = nil
+        case .set(let tok): o["secret"] = ["api_token": tok.trimmingCharacters(in: .whitespaces)]
+        case .clear: o["secret"] = NSNull()
+        }
+        return text(o)
+    }
+
+    /// ZeroTier summary: first assigned address and node ID ("10.147.20.10 · a1b2c3d4e5").
+    static func zerotierSummary(_ s: NetStatus) -> String {
+        ([s.nodeAddresses.first, s.nodeId].compactMap { $0 }).joined(separator: " · ")
+    }
+
+    /// An error of a ZeroTier network `name` on its screens (Test, members). `nil`: other errors, as usual.
+    static func zerotierError(code: String, detailsJson: String?, message: String?, name: String) -> ZerotierMessage? {
+        let d = detailsJson.flatMap(object) ?? [:]
+        let netd = d["netd_code"] as? String ?? ""
+        let msg = message ?? ""
+        switch (code, netd) {
+        case ("network_dial_failed", "needs_auth"): return .approval(name)
+        case ("network_dial_failed", "network_error"): return .networkError(name: name, reason: tailscaleReason(msg))
+        case ("network_dial_failed", "timeout"): return .timeout
+        case ("network_dial_failed", "limit"): return .limit
+        case ("network_unavailable", "unsupported_kind"): return .unsupported
+        default: return nil
+        }
+    }
+
+    /// A failed host test through a ZeroTier network; `nil`: not one of the known ZeroTier messages.
+    static func hostTestZerotier(_ t: HostTest) -> ZerotierMessage? {
+        guard t.errorCode == "network_dial_failed", t.networkKind == zerotier,
+              let e = t.error, !e.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        let name = t.networkName ?? "ZeroTier"
+        if e.contains("waits for authorization") { return .approval(name) }
+        if e.contains("is still starting") { return .timeout }
+        if e.contains("could not start") { return .networkError(name: name, reason: tailscaleReason(e)) }
+        return nil
     }
 
     private static func bare(_ s: String?) -> String {

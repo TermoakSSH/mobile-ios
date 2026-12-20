@@ -210,6 +210,11 @@ struct NetworksView: View {
                     if ok { notice = text } else { loadError = text }
                     return
                 }
+                if n.isZerotier {
+                    let (text, ok) = zerotierTestResult(n, st)
+                    if ok { notice = text } else { loadError = text }
+                    return
+                }
                 switch Networks.state(st, kind: n.kind) {
                 case .up: notice = String(localized: "networks.test.ok \(n.name)")
                 case .waiting: notice = String(localized: "networks.test.no_handshake \(n.name)")
@@ -272,6 +277,21 @@ func tailnetTestResult(_ n: NetworkItem, _ st: NetStatus) -> (String, Bool) {
     }
 }
 
+/// What Test found in a ZeroTier network, and whether it went well.
+func zerotierTestResult(_ n: NetworkItem, _ st: NetStatus) -> (String, Bool) {
+    switch Networks.state(st, kind: n.kind) {
+    case .up:
+        let sum = Networks.zerotierSummary(st)
+        return (String(localized: "networks.zt.test.ok \(n.name) \(sum.isEmpty ? n.name : sum)"), true)
+    case .needsAuth: return (String(localized: "networks.zt.test.approval \(n.name) \(st.nodeId ?? "—")"), false)
+    case .starting: return (String(localized: "networks.zt.test.starting \(n.name)"), false)
+    case .error:
+        let m = st.message ?? ""
+        return (String(localized: "networks.ts.test.error \(n.name) \(m.prefix(1).uppercased() + m.dropFirst())"), false)
+    case let other: return (String(localized: "networks.test.state \(n.name) \(other.label(kind: n.kind))"), true)
+    }
+}
+
 /// What a network's page changed (for the list).
 enum NetworkChange {
     case saved(NetworkItem)
@@ -299,18 +319,7 @@ struct NetworkRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: network.name).font(.headline).lineLimit(1)
                 Text(verbatim: "\(Networks.kindLabel(network.kind)) · \(vault)").font(.subheadline).foregroundColor(.secondary).lineLimit(1)
-                let facts: [String] = network.isTailscale ? [
-                    state == .up && available ? s.map { tailnetSummaryText($0, connected: false) } : nil,
-                    String(localized: "networks.ts.control_line \(Networks.controlServerLabel(network.tailscale?.controlUrl))"),
-                    network.secretHidden ? nil
-                        : (network.hasSecret ? String(localized: "networks.ts.with_key") : String(localized: "networks.ts.without_key")),
-                    available ? networkTraffic(s) : nil,
-                ].compactMap { $0 } : [
-                    s?.lastHandshakeAt.map { String(localized: "networks.handshake \(relativeTime($0))") }
-                        ?? (state == .waiting ? String(localized: "networks.no_handshake") : nil),
-                    networkTraffic(s),
-                    noKey ? String(localized: "networks.no_key") : nil,
-                ].compactMap { $0 }
+                let facts = rowFacts(state, s, noKey)
                 if !facts.isEmpty {
                     Text(verbatim: facts.joined(separator: " · ")).font(.caption)
                         .foregroundColor(noKey ? Brand.amber : .secondary)
@@ -325,6 +334,38 @@ struct NetworkRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+
+    private func rowFacts(_ state: NetState, _ s: NetStatus?, _ noKey: Bool) -> [String] {
+        if network.isTailscale {
+            return [
+                state == .up && available ? s.map { tailnetSummaryText($0, connected: false) } : nil,
+                String(localized: "networks.ts.control_line \(Networks.controlServerLabel(network.tailscale?.controlUrl))"),
+                network.secretHidden ? nil
+                    : (network.hasSecret ? String(localized: "networks.ts.with_key") : String(localized: "networks.ts.without_key")),
+                available ? networkTraffic(s) : nil,
+            ].compactMap { $0 }
+        }
+        if network.isZerotier {
+            let ztSummary: String? = (state == .up && available) ? s.flatMap {
+                let text = Networks.zerotierSummary($0)
+                return text.isEmpty ? nil : text
+            } : nil
+            let nwid: String? = network.zerotier.flatMap { $0.networkId.isEmpty ? nil : $0.networkId }
+            return [
+                ztSummary,
+                nwid,
+                network.secretHidden ? nil
+                    : (network.hasSecret ? String(localized: "networks.zt.with_token") : String(localized: "networks.zt.without_token")),
+                available ? networkTraffic(s) : nil,
+            ].compactMap { $0 }
+        }
+        return [
+            s?.lastHandshakeAt.map { String(localized: "networks.handshake \(relativeTime($0))") }
+                ?? (state == .waiting ? String(localized: "networks.no_handshake") : nil),
+            networkTraffic(s),
+            noKey ? String(localized: "networks.no_key") : nil,
+        ].compactMap { $0 }
     }
 }
 
@@ -389,10 +430,14 @@ struct NetworkDetailView: View {
             }
             Section {
                 if !available {
-                    Text(network.isTailscale ? LocalizedStringKey("networks.ts.unsupported") : LocalizedStringKey("error.unsupported_kind"))
+                    Text(network.isTailscale ? LocalizedStringKey("networks.ts.unsupported")
+                         : network.isZerotier ? LocalizedStringKey("networks.zt.unsupported")
+                         : LocalizedStringKey("error.unsupported_kind"))
                         .font(.footnote).foregroundColor(Brand.amber)
                 } else if network.isTailscale {
                     tailnetState(state, s)
+                } else if network.isZerotier {
+                    zerotierState(state, s)
                 } else {
                     Text(verbatim: state.hint + (state == .error ? (s?.message.map { " (\($0))" } ?? "") : ""))
                         .font(.footnote).foregroundColor(.secondary)
@@ -419,10 +464,14 @@ struct NetworkDetailView: View {
             } header: {
                 Text("networks.detail.state")
             } footer: {
-                if editor && available { Text(network.isTailscale ? LocalizedStringKey("networks.ts.test_hint") : LocalizedStringKey("networks.test_hint")) }
+                if editor && available {
+                    Text(network.isTailscale || network.isZerotier ? LocalizedStringKey("networks.ts.test_hint")
+                         : LocalizedStringKey("networks.test_hint"))
+                }
             }
             if network.isWireguard { keySection; configurationSection }
             if network.isTailscale { tailnetSettingsSection }
+            if network.isZerotier { zerotierSettingsSection }
             Section {
                 Text(users > 0 ? String(localized: "networks.detail.hosts \(users)") : String(localized: "networks.detail.no_hosts"))
                     .font(.footnote).foregroundColor(.secondary)
@@ -432,7 +481,9 @@ struct NetworkDetailView: View {
                                   onAddedMany: { n in onChange(.hostsAdded(n)) })
                             .environmentObject(model)
                     } label: {
-                        Label(network.isTailscale ? LocalizedStringKey("networks.ts.action.devices") : LocalizedStringKey("networks.peers.show"),
+                        Label(network.isTailscale ? LocalizedStringKey("networks.ts.action.devices")
+                              : network.isZerotier ? LocalizedStringKey("networks.zt.action.members")
+                              : LocalizedStringKey("networks.peers.show"),
                               systemImage: "desktopcomputer")
                     }
                     .accessibilityIdentifier("network-peers")
@@ -457,10 +508,10 @@ struct NetworkDetailView: View {
         }
         // A login or an approval started elsewhere: follow it while the page is open.
         .onChange(of: state) { st in
-            if (st == .needsLogin || st == .needsApproval) && editor && available { watching = true }
+            if (st == .needsLogin || st == .needsApproval || (st == .needsAuth && network.isZerotier)) && editor && available { watching = true }
         }
         .onAppear {
-            if (state == .needsLogin || state == .needsApproval) && editor && available { watching = true }
+            if (state == .needsLogin || state == .needsApproval || (state == .needsAuth && network.isZerotier)) && editor && available { watching = true }
         }
         // The login (or approval): the state every 2 s until it is no longer waiting, 5 minutes at most,
         // while the page is open (also while the browser is in front). If it goes idle (down), it stops.
@@ -471,7 +522,12 @@ struct NetworkDetailView: View {
             let last = await api.watchLogin(id) { book.setStatus(id, $0) }
             if Task.isCancelled { return }
             if let last, last.state == "up" {
-                message = String(localized: "networks.ts.test.ok \(n.name) \(tailnetSummaryText(last, connected: false))")
+                if n.isZerotier {
+                    let sum = Networks.zerotierSummary(last)
+                    message = String(localized: "networks.zt.test.ok \(n.name) \(sum.isEmpty ? n.name : sum)")
+                } else {
+                    message = String(localized: "networks.ts.test.ok \(n.name) \(tailnetSummaryText(last, connected: false))")
+                }
                 failure = nil
             }
             watching = false
@@ -501,6 +557,7 @@ struct NetworkDetailView: View {
         } message: {
             Text(verbatim: String(localized: "networks.delete.message")
                  + (network.isTailscale ? " " + String(localized: "networks.ts.delete_note") : "")
+                 + (network.isZerotier ? " " + String(localized: "networks.zt.delete_note") : "")
                  + (users > 0 ? "\n\n" + String(localized: "networks.delete.hosts \(users)") : ""))
         }
         .confirmationDialog(Text("networks.key.replace_title"), isPresented: $replacing, titleVisibility: .visible) {
@@ -631,6 +688,79 @@ struct NetworkDetailView: View {
         }
     }
 
+    /// A ZeroTier network's state: connected, waiting for manual authorization
+    /// (with copyable Node ID), error (with "Edit API token"), or hint.
+    @ViewBuilder
+    private func zerotierState(_ state: NetState, _ s: NetStatus?) -> some View {
+        switch state {
+        case .up:
+            if let s {
+                let sum = Networks.zerotierSummary(s)
+                if !sum.isEmpty {
+                    Text("networks.zt.up_line \(sum)").foregroundColor(Brand.green).accessibilityIdentifier("zerotier-summary")
+                }
+                if let nwid = network.zerotier?.networkId, !nwid.isEmpty {
+                    fact("networks.zt.detail.network_id", nwid)
+                }
+                if let name = s.tailnet { fact("networks.zt.detail.name", name) }
+                if let id = s.nodeId { fact("networks.zt.detail.node_id", id) }
+                if !s.nodeAddresses.isEmpty { fact("networks.detail.node_addresses", s.nodeAddresses.joined(separator: ", ")) }
+                if let t = networkTraffic(s) { fact("networks.detail.traffic", t) }
+                if let n = s.streams, n > 0 { fact("networks.detail.streams", String(n)) }
+            }
+        case .needsAuth:
+            VStack(alignment: .leading, spacing: 6) {
+                Text("networks.zt.approval.title").font(.subheadline.weight(.semibold)).foregroundColor(Brand.amber)
+                Text("networks.zt.approval.text \(network.zerotier?.networkId ?? "—")").font(.footnote)
+                if let id = s?.nodeId {
+                    HStack {
+                        Text(verbatim: id).font(.system(.footnote, design: .monospaced)).textSelection(.enabled)
+                        Spacer()
+                        Button {
+                            UIPasteboard.general.string = id
+                            message = String(localized: "networks.key.copied")
+                        } label: { Label("common.copy", systemImage: "doc.on.doc") }
+                            .buttonStyle(.borderless)
+                    }
+                }
+                if watching {
+                    HStack(spacing: 8) { ProgressView(); Text("networks.zt.approval.waiting").font(.footnote).foregroundColor(.secondary) }
+                }
+            }
+            .padding(.vertical, 4)
+        case .error:
+            VStack(alignment: .leading, spacing: 6) {
+                let m = (s?.message ?? "").trimmingCharacters(in: .whitespaces)
+                Text(verbatim: m.isEmpty ? state.hint : m.prefix(1).uppercased() + m.dropFirst()).font(.footnote).foregroundColor(Brand.red)
+                if let e = s?.lastError, m.isEmpty || !m.contains(e) {
+                    Text("networks.ts.error.details \(e)").font(.system(.caption, design: .monospaced)).foregroundColor(.secondary)
+                }
+                if editor {
+                    Button { editingKeyMode = .new; editing = true } label: { Label("networks.zt.error.other_token", systemImage: "key") }
+                        .accessibilityIdentifier("zerotier-other-token")
+                }
+            }
+            .padding(.vertical, 4)
+        default:
+            Text(verbatim: state.hint(kind: network.kind)).font(.footnote).foregroundColor(.secondary)
+        }
+    }
+
+    /// A ZeroTier network's settings.
+    private var zerotierSettingsSection: some View {
+        let zt = network.zerotier ?? ZtConfig()
+        return Section {
+            fact("networks.zt.detail.network_id", zt.networkId.isEmpty ? "—" : zt.networkId)
+            fact("networks.zt.detail.controller", zt.centralUrl ?? "ZeroTier Central")
+            if !network.secretHidden {
+                fact("networks.zt.form.token", network.hasSecret ? String(localized: "networks.zt.with_token")
+                     : String(localized: "networks.zt.without_token"))
+            }
+        } header: {
+            Text("networks.detail.configuration")
+        }
+    }
+
     private var configurationSection: some View {
         Section {
             fact("networks.detail.addresses", network.addresses.isEmpty ? "—" : network.addresses.joined(separator: ", "))
@@ -682,6 +812,12 @@ struct NetworkDetailView: View {
                     let (text, ok) = tailnetTestResult(n, st)
                     if ok { message = text } else { failure = text }
                     // A login or an approval: follow it while the page is open.
+                    if st.state == "needs_auth" && editor { watching = true }
+                    return
+                }
+                if n.isZerotier {
+                    let (text, ok) = zerotierTestResult(n, st)
+                    if ok { message = text } else { failure = text }
                     if st.state == "needs_auth" && editor { watching = true }
                     return
                 }
@@ -835,6 +971,7 @@ struct PeersView: View {
         List {
             Section {
                 Text(network.isTailscale ? LocalizedStringKey("networks.ts.peers.hint")
+                     : network.isZerotier ? LocalizedStringKey("networks.zt.peers.hint")
                      : network.isWireguard ? LocalizedStringKey("networks.peers.hint_wireguard") : LocalizedStringKey("networks.peers.hint"))
                     .font(.footnote).foregroundColor(.secondary)
             }
@@ -850,7 +987,7 @@ struct PeersView: View {
             }
             if let notice { Section { Text(verbatim: notice).font(.footnote).foregroundColor(Brand.green) } }
             if let peers {
-                if network.isTailscale {
+                if network.isTailscale || network.isZerotier {
                     tailnetDevices(peers)
                 } else {
                     if peers.isEmpty {
@@ -899,8 +1036,8 @@ struct PeersView: View {
             AddNetworkHostView(accountId: accountId, network: network, at: a.address, label: a.label) { label in
                 adding = nil
                 onAdded(label)
-                // A tailnet: the new host marked among its devices.
-                if network.isTailscale { Task { await loadHosts() } }
+                // A tailnet or ZeroTier network: the new host marked among its devices.
+                if network.isTailscale || network.isZerotier { Task { await loadHosts() } }
             }
             .environmentObject(model)
         }
@@ -977,7 +1114,7 @@ struct PeersView: View {
         guard let api = NetworkBook.shared.api(accountId, core: model.core) else { return }
         do {
             let list = try await api.peers(network.id)
-            if network.isTailscale { hosts = await api.hosts(vaultId: network.vaultId) }
+            if network.isTailscale || network.isZerotier { hosts = await api.hosts(vaultId: network.vaultId) }
             peers = list
         } catch {
             let info = (error as? TermoakError)?.apiError
@@ -1063,6 +1200,8 @@ struct AddNetworkHostView: View {
                         Text("networks.add_host.in_subnet \(at.source)")
                     } else if network.isTailscale {
                         Text("networks.ts.address_hint")
+                    } else if network.isZerotier {
+                        Text("networks.zt.address_hint")
                     } else {
                         Text("networks.add_host.hint")
                     }
@@ -1164,9 +1303,14 @@ struct NetworkFormView: View {
     /// `ephemeral` stays as stored (nil = the default) unless the switch is touched.
     @State private var ephemeralTouched = false
     @State private var ephemeralValue = false
+    // ZeroTier (reuses keyMode/authKey/showKey/advanced for API token & controller URL).
+    @State private var ztNetworkId = ""
+    @State private var ztCentralUrl = ""
 
     private var ts0: TsConfig { editing?.tailscale ?? TsConfig() }
+    private var zt0: ZtConfig { editing?.zerotier ?? ZtConfig() }
     private var tailscaleOffered: Bool { kinds.contains(Networks.tailscale) }
+    private var zerotierOffered: Bool { kinds.contains(Networks.zerotier) }
     private var keyModes: [TsKeyMode] {
         guard let editing else { return [.new] }
         return editing.hasSecret ? [.keep, .new, .remove] : [.noKey, .new]
@@ -1198,25 +1342,29 @@ struct NetworkFormView: View {
             Form {
                 if let error { Section { Text(error).foregroundColor(Brand.red) } }
                 Section {
-                    // WireGuard, and Tailscale when the server joins it; ZeroTier in a later version.
-                    if editing == nil && tailscaleOffered {
+                    // WireGuard, plus Tailscale and ZeroTier when the server joins them.
+                    if editing == nil && (tailscaleOffered || zerotierOffered) {
                         Picker("networks.form.kind", selection: $kind) {
                             Text(verbatim: "WireGuard").tag(Networks.wireguard)
-                            Text("networks.ts.kind_option").tag(Networks.tailscale)
+                            if tailscaleOffered { Text("networks.ts.kind_option").tag(Networks.tailscale) }
+                            if zerotierOffered { Text(verbatim: "ZeroTier").tag(Networks.zerotier) }
                         }
                         .pickerStyle(.segmented)
                         .accessibilityIdentifier("network-kind")
-                        Text("networks.form.zerotier_soon").font(.footnote).foregroundColor(.secondary)
+                        if !zerotierOffered {
+                            Text("networks.form.zerotier_soon").font(.footnote).foregroundColor(.secondary)
+                        }
                     } else {
                         HStack {
                             Text("networks.form.kind")
                             Spacer()
-                            Text(verbatim: kind == Networks.tailscale ? String(localized: "networks.ts.kind_option") : "WireGuard")
+                            Text(verbatim: kind == Networks.tailscale ? String(localized: "networks.ts.kind_option")
+                                 : Networks.kindLabel(kind))
                                 .foregroundColor(.accentColor)
                         }
-                        Text(tailscaleOffered || kind == Networks.tailscale ? LocalizedStringKey("networks.form.zerotier_soon")
-                             : LocalizedStringKey("networks.form.kind_soon_both"))
-                            .font(.footnote).foregroundColor(.secondary)
+                        if !tailscaleOffered && !zerotierOffered && kind == Networks.wireguard {
+                            Text("networks.form.kind_soon_both").font(.footnote).foregroundColor(.secondary)
+                        }
                     }
                     TextField("networks.form.name", text: $name)
                         .accessibilityIdentifier("network-name")
@@ -1235,6 +1383,8 @@ struct NetworkFormView: View {
                 }
                 if kind == Networks.tailscale {
                     tailscaleSections
+                } else if kind == Networks.zerotier {
+                    zerotierSections
                 } else {
                     confSection
                 }
@@ -1261,7 +1411,10 @@ struct NetworkFormView: View {
                 controlUrl = ts.controlUrl ?? ""
                 hostname = ts.hostname ?? ""
                 tagsText = ts.tags.joined(separator: ", ")
-                advanced = ts.hostname != nil || !ts.tags.isEmpty || ts.ephemeral != nil
+                let zt = zt0
+                ztNetworkId = zt.networkId
+                ztCentralUrl = zt.centralUrl ?? ""
+                advanced = ts.hostname != nil || !ts.tags.isEmpty || ts.ephemeral != nil || zt.centralUrl != nil
                 ephemeralValue = ts.ephemeral ?? false
                 keyMode = initialKeyMode.flatMap { keyModes.contains($0) ? $0 : nil } ?? keyModes[0]
             }
@@ -1374,6 +1527,85 @@ struct NetworkFormView: View {
         case .new: return "networks.ts.form.key_new_hint"
         case .remove: return "networks.ts.form.key_remove_hint"
         case .noKey: return "networks.ts.form.key_none_hint"
+        }
+    }
+
+    /// The ZeroTier part: 16-hex Network ID, optional Central API token
+    /// (keep/new/remove/none when editing), and Advanced controller URL.
+    @ViewBuilder
+    private var zerotierSections: some View {
+        Section {
+            TextField("networks.zt.form.network_id", text: $ztNetworkId, prompt: Text(verbatim: "8056c2e21c000001"))
+                .font(.system(.body, design: .monospaced))
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .accessibilityIdentifier("zt-network-id")
+        } header: {
+            Text("networks.zt.form.network_id")
+        } footer: {
+            Text("networks.zt.form.network_id_hint")
+        }
+        Section {
+            if keyModes.count > 1 {
+                Picker("networks.zt.form.token", selection: $keyMode) {
+                    ForEach(keyModes, id: \.self) { m in Text(ztKeyModeLabel(m)).tag(m) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("zt-token-mode")
+            }
+            if keyMode == .new {
+                HStack {
+                    Group {
+                        if showKey {
+                            TextField(editing != nil ? "networks.zt.form.token_new_label" : "networks.zt.form.token_optional", text: $authKey)
+                        } else {
+                            SecureField(editing != nil ? "networks.zt.form.token_new_label" : "networks.zt.form.token_optional", text: $authKey)
+                        }
+                    }
+                    .font(.system(.body, design: .monospaced))
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .accessibilityIdentifier("zt-api-token")
+                    Button { showKey.toggle() } label: { Image(systemName: showKey ? "eye.slash" : "eye") }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(Text("common.show"))
+                }
+            }
+        } header: {
+            Text("networks.zt.form.token")
+        } footer: {
+            VStack(alignment: .leading, spacing: 4) {
+                if keyModes.count > 1 { Text(ztKeyModeHint(keyMode)) }
+                if keyMode == .new { Text("networks.zt.form.token_hint") }
+            }
+        }
+        Section {
+            DisclosureGroup(isExpanded: $advanced) {
+                TextField("networks.zt.form.central_url", text: $ztCentralUrl, prompt: Text(verbatim: "https://api.zerotier.com"))
+                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .accessibilityIdentifier("zt-central-url")
+                Text("networks.zt.form.central_url_hint").font(.footnote).foregroundColor(.secondary)
+            } label: {
+                Text("networks.ts.form.advanced")
+            }
+        } footer: {
+            Text("networks.ts.form.secret_note")
+        }
+    }
+
+    private func ztKeyModeLabel(_ m: TsKeyMode) -> LocalizedStringKey {
+        switch m {
+        case .keep: return "networks.zt.form.token_keep"
+        case .new: return editing?.hasSecret == true ? "networks.zt.form.token_new" : "networks.zt.form.token_add"
+        case .remove: return "networks.zt.form.token_remove"
+        case .noKey: return "networks.zt.form.token_none"
+        }
+    }
+
+    private func ztKeyModeHint(_ m: TsKeyMode) -> LocalizedStringKey {
+        switch m {
+        case .keep: return "networks.zt.form.token_keep_hint"
+        case .new: return "networks.zt.form.token_new_hint"
+        case .remove: return "networks.zt.form.token_remove_hint"
+        case .noKey: return "networks.zt.form.token_none_hint"
         }
     }
 
@@ -1508,8 +1740,54 @@ struct NetworkFormView: View {
         }
     }
 
+    /// Saves a ZeroTier network: checks the 16-hex ID, optional controller URL and API token.
+    private func saveZerotier() {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else {
+            error = String(localized: "networks.form.error_name")
+            return
+        }
+        if editing == nil && vaultId == nil {
+            error = String(localized: "networks.form.no_vault")
+            return
+        }
+        let urlRaw = Networks.cleanControlUrl(ztCentralUrl)
+        let url: String? = urlRaw.isEmpty ? nil : urlRaw
+        let tok = authKey.trimmingCharacters(in: .whitespaces)
+        if let p = Networks.zerotierProblem(networkId: ztNetworkId, centralUrl: url, apiToken: keyMode == .new ? tok : nil)
+            ?? (keyMode == .new && editing != nil && tok.isEmpty ? ZtProblem.tokenMissing : nil) {
+            error = p.text
+            return
+        }
+        let secret: SecretChange
+        if keyMode == .new && !tok.isEmpty { secret = .set(tok) } else if keyMode == .remove { secret = .clear } else { secret = .keep }
+        let zt = ZtConfig(networkId: ztNetworkId.trimmingCharacters(in: .whitespaces).lowercased(), centralUrl: url)
+        let body = Networks.zerotierBody(base: editing?.json, vaultId: editing == nil ? vaultId : nil, name: String(trimmed.prefix(100)),
+                                         description: description.trimmingCharacters(in: .whitespaces), zt: zt, secret: secret)
+        guard let api = NetworkBook.shared.api(accountId, core: model.core) else {
+            error = String(localized: "error.not_logged_in")
+            return
+        }
+        var testIt = editing == nil
+        if case .set = secret { testIt = true }
+        let editingId = editing?.id
+        busy = true
+        error = nil
+        Task { @MainActor in
+            defer { busy = false }
+            do {
+                let saved = editingId != nil ? try await api.update(editingId!, body) : try await api.create(body)
+                onSaved(saved, false, testIt)
+                dismiss()
+            } catch {
+                self.error = networkSaveErrorText(error)
+            }
+        }
+    }
+
     private func save() {
         if kind == Networks.tailscale { return saveTailscale() }
+        if kind == Networks.zerotier { return saveZerotier() }
         let c: WgConf
         switch read {
         case nil:

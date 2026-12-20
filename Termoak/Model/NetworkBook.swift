@@ -61,15 +61,15 @@ struct NetworksAPI {
     func down(_ id: String) async throws { _ = try await call(.post, "/networks/\(id)/down", "{}") }
 
     /// Test: brings it up, then asks its state about once a second for a few
-    /// seconds until the WireGuard handshake appears. A Tailscale node: while
-    /// it is starting, about 30 s (`up` already waited 10 s).
+    /// seconds until the WireGuard handshake appears. A Tailscale or ZeroTier
+    /// node: while it is starting, about 30 s (`up` already waited 10 s).
     func test(_ id: String, kind: String, onStatus: @MainActor (NetStatus) -> Void) async throws -> NetStatus {
         var st = try await up(id)
         await onStatus(st)
         var polls = 0
-        let tailnet = kind == Networks.tailscale
-        let pending: [NetState] = tailnet ? [.starting] : [.waiting, .starting]
-        while polls < (tailnet ? Networks.tsTestPolls : Networks.testPolls), pending.contains(Networks.state(st, kind: kind)) {
+        let asyncJoin = kind == Networks.tailscale || kind == Networks.zerotier
+        let pending: [NetState] = asyncJoin ? [.starting] : [.waiting, .starting]
+        while polls < (asyncJoin ? Networks.tsTestPolls : Networks.testPolls), pending.contains(Networks.state(st, kind: kind)) {
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             st = await status(id) ?? st
             await onStatus(st)
@@ -397,17 +397,44 @@ extension TsProblem {
     }
 }
 
+extension ZerotierMessage {
+    var text: String {
+        switch self {
+        case .approval(let name): return String(localized: "networks.zt.error.approval \(name)")
+        case .networkError(let name, let reason): return String(localized: "networks.zt.error.network_error \(name) \(reason)")
+        case .timeout: return String(localized: "networks.zt.error.timeout")
+        case .limit: return String(localized: "networks.zt.error.limit")
+        case .unsupported: return String(localized: "networks.zt.unsupported")
+        }
+    }
+}
+
+extension ZtProblem {
+    var text: String {
+        switch self {
+        case .networkId: return String(localized: "networks.zt.error.network_id")
+        case .centralUrl: return String(localized: "networks.zt.error.central_url")
+        case .apiToken: return String(localized: "networks.zt.error.api_token")
+        case .tokenMissing: return String(localized: "networks.zt.error.token_missing")
+        }
+    }
+}
+
 /// "100.64.0.3 · 4 devices" (`connected`: "Connected · …").
 func tailnetSummaryText(_ s: NetStatus, connected: Bool = true) -> String {
     let summary = Networks.tailnetSummary(s) { String(localized: "networks.ts.devices \($0)") }
     return connected ? String(localized: "networks.ts.connected \(summary)") : summary
 }
 
-/// Text of an error on a network's screens (Test, devices): a tailnet's in words, otherwise as everywhere.
+/// Text of an error on a network's screens (Test, devices): a tailnet's or ZeroTier's in words, otherwise as everywhere.
 func networkErrorText(_ error: Error, network: NetworkItem) -> String {
     if network.isTailscale, let info = (error as? TermoakError)?.apiError,
        let t = Networks.tailscaleError(code: info.code, detailsJson: info.detailsJson, message: info.message, name: network.name) {
         return t.text
+    }
+    if network.isZerotier, let info = (error as? TermoakError)?.apiError,
+       let z = Networks.zerotierError(code: info.code, detailsJson: info.detailsJson, message: info.message, name: network.name) {
+        return z.text
     }
     return userMessage(error)
 }
@@ -441,8 +468,9 @@ extension ConfError {
 
 /// Text of a failed host test: its `error_code`, else the server's text.
 func hostTestErrorText(_ t: HostTest) -> String {
-    // A tailnet says more: netd's English reason (the test carries no netd_code), in words.
+    // A tailnet or ZeroTier says more: netd's English reason (the test carries no netd_code), in words.
     if let m = Networks.hostTestTailnet(t) { return m.text }
+    if let m = Networks.hostTestZerotier(t) { return m.text }
     switch t.errorCode ?? "" {
     case "host_key_unknown": return String(localized: "networks.test.host_key_unknown")
     case "host_key_changed": return String(localized: "networks.test.host_key_changed")
