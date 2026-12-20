@@ -32,4 +32,4 @@ Usa el servidor oficial termoak.com o tu propio servidor de Termoak, incluso var
 SEGURIDAD
 Verificación en dos pasos, bloqueo de la app con Face ID, secretos cifrados y código abierto (AGPL-3.0) para que puedas auditarlo o instalar tu propio servidor.
 
-Gratis, sin anuncios y sin tarjeta. También disponible para Windows, macOS, Linux y Android.
+Gratis, sin anuncios y sin tarjeta.
