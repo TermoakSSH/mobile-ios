@@ -34,6 +34,14 @@ final class Copilot: ObservableObject {
     @Published private(set) var conversation: [Turn] = []
     /// Task permissions (chosen before the first message).
     @Published var mode: AiPermissionMode = .ask
+    /// Available AI providers advertised by this account's server.
+    @Published private(set) var providers: AiProviders?
+    /// Chosen provider key, optional model override and reasoning effort (`nil`: server default).
+    @Published var providerKey: String?
+    @Published var providerModel: String?
+    @Published var effort: String?
+    /// True after the user picks a different AI/model/effort mid-conversation.
+    private var providerDirty = false
     @Published var draft = ""
     @Published private(set) var sending = false
     @Published var error: String?
@@ -140,6 +148,7 @@ final class Copilot: ObservableObject {
         taskSession = nil
         pendingMode = nil
         stopWhenCreated = false
+        providerDirty = false
         task = nil
         draft = ""
         error = nil
@@ -159,6 +168,23 @@ final class Copilot: ObservableObject {
         screenRedacted = false
         rebuildChips()
         changes += 1
+    }
+
+    /// Loads the AI providers available on this account's server.
+    func loadProviders() {
+        Task {
+            if let list = try? await core.listAiProviders() {
+                providers = list
+            }
+        }
+    }
+
+    /// Switches provider, model and/or effort for the next message (works mid-conversation).
+    func selectProvider(key: String?, model: String?, effort: String?) {
+        providerKey = key
+        providerModel = model
+        self.effort = effort
+        providerDirty = true
     }
 
     // ----- Context chips -----
@@ -246,6 +272,9 @@ final class Copilot: ObservableObject {
         let used = (lastCommand: chips.contains { $0.kind == .lastCommand } ? lastCommand : nil,
                     selection: chips.contains { $0.kind == .selection })
         let hostIds = sendsHost ? (session.hostId.map { [$0] } ?? []) : []
+        let spec = NewAiTask.provider(providerKey, model: providerModel)
+        let chosenEffort = effort
+        let sendWithOptions = providerDirty
         let id = task?.id
         if id == nil {
             creating = true
@@ -278,7 +307,12 @@ final class Copilot: ObservableObject {
                         request = Copilot.withContext(context + text, screen: screen, name: name)
                     }
                     if sessionId == nil && screenHadSecrets { screenRedacted = true }
-                    _ = try await core.sendAiMessage(taskId: id, text: request)
+                    if sendWithOptions {
+                        _ = try await core.sendAiMessageWithOptions(taskId: id, text: request, provider: spec, effort: chosenEffort)
+                        if gen == generation { providerDirty = false }
+                    } else {
+                        _ = try await core.sendAiMessage(taskId: id, text: request)
+                    }
                     if gen == generation, let sessionId {
                         taskSession = sessionId
                         access = .terminal
@@ -288,8 +322,9 @@ final class Copilot: ObservableObject {
                         ? Copilot.withContext(context + text, screen: screen, name: name) : context + text
                     if sessionId == nil && screenHadSecrets { screenRedacted = true }
                     let t = try await core.createAiTask(request: AiTaskRequest(
-                        prompt: request, mode: mode, hostIds: hostIds, sessionId: sessionId))
+                        prompt: request, mode: mode, provider: spec, hostIds: hostIds, sessionId: sessionId, effort: chosenEffort))
                     guard gen == generation else { return }
+                    providerDirty = false
                     taskSession = sessionId
                     access = sessionId == nil ? .screen : .terminal
                     task = t

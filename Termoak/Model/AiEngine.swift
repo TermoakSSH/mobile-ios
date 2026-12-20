@@ -83,4 +83,18 @@ extension AccountApi {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return try await saveRunbook(taskId: taskId, vaultId: nil, name: n.isEmpty ? nil : n)
     }
+
+    /// Sends a message on an existing task while switching its provider/model
+    /// and/or effort on the fly (server 0.8+; older servers ignore extra fields).
+    func sendAiMessageWithOptions(taskId: String, text: String, provider: String?, effort: String?) async throws -> AiTask {
+        let payload: [String: String] = [
+            "text": text,
+            "provider": provider ?? "",
+            "effort": effort ?? "",
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        let body = String(decoding: data, as: UTF8.self)
+        _ = try await apiPost(path: "/api/v1/ai/tasks/\(taskId)/messages", bodyJson: body)
+        return try await getAiTask(taskId: taskId)
+    }
 }

@@ -489,6 +489,11 @@ struct TaskView: View {
     @EnvironmentObject private var account: Accounts
     @State private var task: AiTask?
     @State private var message = ""
+    @State private var providers: AiProviders?
+    @State private var providerKey: String?
+    @State private var providerModel: String?
+    @State private var effort: String?
+    @State private var providerDirty = false
     @State private var error: String?
     @State private var problem: AiAccessProblem?
     @State private var savingRunbook = false
@@ -575,6 +580,7 @@ struct TaskView: View {
             Button("common.ok", role: .cancel) {}
         } message: { Text("ai.runbook.saved.message") }
         .task {
+            providers = try? await api.listAiProviders()
             // While it works it refreshes by itself (and with the server events).
             while !Task.isCancelled {
                 await load()
@@ -603,6 +609,18 @@ struct TaskView: View {
                 .font(.footnote)
                 .padding(.horizontal, 12).padding(.vertical, 6)
             }
+            AiQuickModelBar(
+                providers: providers,
+                providerKey: providerKey,
+                providerModel: providerModel,
+                effort: effort
+            ) { key, model, eff in
+                providerKey = key
+                providerModel = model
+                effort = eff
+                providerDirty = true
+            }
+            .padding(.horizontal, 8).padding(.top, 6)
             HStack(spacing: 8) {
                 TextField("common.reply_placeholder", text: $message)
                     .textFieldStyle(.roundedBorder)
@@ -653,7 +671,13 @@ struct TaskView: View {
 
     private func load() async {
         do {
-            task = try await api.getAiTask(taskId: taskId)
+            let loaded = try await api.getAiTask(taskId: taskId)
+            task = loaded
+            if !providerDirty && providerKey == nil && !loaded.provider.isEmpty && loaded.provider != "auto" {
+                let parts = loaded.provider.components(separatedBy: "::")
+                providerKey = parts.first
+                providerModel = parts.count > 1 && !parts[1].isEmpty ? parts[1] : nil
+            }
         } catch {
             self.error = userMessage(error)
         }
@@ -664,9 +688,17 @@ struct TaskView: View {
         guard !text.isEmpty else { return }
         message = ""
         problem = nil
+        let sendWithOptions = providerDirty
+        let spec = NewAiTask.provider(providerKey, model: providerModel)
+        let chosenEffort = effort
         Task {
             do {
-                task = try await api.sendAiMessage(taskId: taskId, text: text)
+                if sendWithOptions {
+                    task = try await api.sendAiMessageWithOptions(taskId: taskId, text: text, provider: spec, effort: chosenEffort)
+                    providerDirty = false
+                } else {
+                    task = try await api.sendAiMessage(taskId: taskId, text: text)
+                }
             } catch {
                 // Not lost: back in the field to send it again.
                 if message.isEmpty { message = text }

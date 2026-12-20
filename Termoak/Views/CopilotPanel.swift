@@ -54,6 +54,10 @@ struct CopilotPanel: View {
         .onAppear {
             copilot.resume()
             updateContext()
+            if account.loggedIn == true { copilot.loadProviders() }
+        }
+        .onChange(of: account.loggedIn) { loggedIn in
+            if loggedIn == true { copilot.loadProviders() }
         }
         .onChange(of: session.lastCommand) { _ in updateContext() }
         .onReceive(account.aiEvents) { copilot.receive($0) }
@@ -318,6 +322,14 @@ struct CopilotPanel: View {
                 .accessibilityLabel("copilot.stop_ai")
             }
             chipsRow
+            AiQuickModelBar(
+                providers: copilot.providers,
+                providerKey: copilot.providerKey,
+                providerModel: copilot.providerModel,
+                effort: copilot.effort
+            ) { key, model, effort in
+                copilot.selectProvider(key: key, model: model, effort: effort)
+            }
             field
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
@@ -398,5 +410,149 @@ private struct ContextChipView: View {
         }
         .padding(.leading, 8).padding(.trailing, 4).padding(.vertical, 3)
         .background(Color(.tertiarySystemFill), in: Capsule())
+    }
+}
+
+/// Compact quick picker for Provider, Model and Effort directly above a chat input
+/// (Copilot and AI Task detail). Offers only the providers advertised by the server.
+struct AiQuickModelBar: View {
+    let providers: AiProviders?
+    let providerKey: String?
+    let providerModel: String?
+    let effort: String?
+    let onSelect: (String?, String?, String?) -> Void
+
+    private var activeProvider: AiProvider? {
+        guard let list = providers else { return nil }
+        if let key = providerKey {
+            return list.providers.first { $0.key == key }
+        }
+        return list.defaultEntry
+    }
+
+    private func effortLabel(_ value: String?) -> String {
+        switch value {
+        case "low": return String(localized: "ai.effort.low")
+        case "medium": return String(localized: "ai.effort.medium")
+        case "high": return String(localized: "ai.effort.high")
+        default: return String(localized: "ai.effort")
+        }
+    }
+
+    var body: some View {
+        if let list = providers, list.shown.contains(where: \.available) {
+            let active = activeProvider
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    // Provider menu
+                    Menu {
+                        Button {
+                            onSelect(nil, nil, effort)
+                        } label: {
+                            let label = list.defaultEntry.map { String(localized: "ai.provider_default_named \($0.label)") }
+                                ?? String(localized: "ai.provider_default")
+                            if providerKey == nil {
+                                Label(label, systemImage: "checkmark")
+                            } else {
+                                Text(label)
+                            }
+                        }
+                        ForEach(list.shown, id: \.key) { p in
+                            Button {
+                                onSelect(p.key, nil, effort)
+                            } label: {
+                                let title = p.available ? p.label : String(localized: "ai.provider_unavailable \(p.label)")
+                                if providerKey == p.key {
+                                    Label(title, systemImage: "checkmark")
+                                } else {
+                                    Text(title)
+                                }
+                            }
+                            .disabled(!p.available)
+                        }
+                    } label: {
+                        pill(
+                            icon: "sparkles",
+                            text: active?.label ?? String(localized: "ai.provider_default"),
+                            accent: providerKey != nil
+                        )
+                    }
+                    .accessibilityLabel("ai.provider")
+
+                    // Model menu (when active provider advertises models)
+                    if let p = active, !p.models.isEmpty {
+                        Menu {
+                            Button {
+                                onSelect(providerKey, nil, effort)
+                            } label: {
+                                let label = p.defaultModel.map { String(localized: "ai.model_default_named \($0)") }
+                                    ?? String(localized: "ai.model_default")
+                                if providerModel == nil {
+                                    Label(label, systemImage: "checkmark")
+                                } else {
+                                    Text(label)
+                                }
+                            }
+                            ForEach(p.models, id: \.self) { m in
+                                Button {
+                                    onSelect(providerKey ?? p.key, m, effort)
+                                } label: {
+                                    if providerModel == m {
+                                        Label(m, systemImage: "checkmark")
+                                    } else {
+                                        Text(verbatim: m)
+                                    }
+                                }
+                            }
+                        } label: {
+                            pill(
+                                icon: "cpu",
+                                text: providerModel ?? p.defaultModel ?? String(localized: "ai.model_default"),
+                                accent: providerModel != nil
+                            )
+                        }
+                        .accessibilityLabel("ai.model")
+                    }
+
+                    // Effort menu
+                    Menu {
+                        effortOption(nil, title: String(localized: "ai.effort.default"))
+                        effortOption("low", title: String(localized: "ai.effort.low"))
+                        effortOption("medium", title: String(localized: "ai.effort.medium"))
+                        effortOption("high", title: String(localized: "ai.effort.high"))
+                    } label: {
+                        pill(
+                            icon: "speedometer",
+                            text: effortLabel(effort),
+                            accent: effort != nil
+                        )
+                    }
+                    .accessibilityLabel("ai.effort")
+                }
+            }
+        }
+    }
+
+    private func effortOption(_ value: String?, title: String) -> some View {
+        Button {
+            onSelect(providerKey, providerModel, value)
+        } label: {
+            if effort == value {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
+    }
+
+    private func pill(icon: String, text: String, accent: Bool) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon).font(.caption2)
+            Text(verbatim: text).font(.caption.weight(.medium)).lineLimit(1)
+            Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
+        }
+        .padding(.horizontal, 8).padding(.vertical, 4)
+        .background(accent ? Color.accentColor.opacity(0.16) : Color(.tertiarySystemFill), in: Capsule())
+        .foregroundColor(accent ? .accentColor : .primary)
     }
 }
