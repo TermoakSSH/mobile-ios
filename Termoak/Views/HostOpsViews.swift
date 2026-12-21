@@ -105,23 +105,27 @@ struct LiveMonitorStrip: View {
     }
 }
 
-/// Agentless Docker / Podman, systemd services & filtered live `tail -f` sheet.
+/// Agentless Listening Ports, Docker / Podman, systemd, Firewall, Cron & live `tail -f` sheet.
 struct HostOpsSheet: View {
     let api: AccountApi
     let hostId: String
     let title: String
     let onExecCommand: (String) -> Void
+    var onOpenTunnels: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
-    @State private var tab = 0 // 0=Docker, 1=systemd, 2=Tail
+    @State private var tab = 0 // 0=Ports, 1=Docker, 2=systemd, 3=Firewall, 4=Cron, 5=Tail
     @State private var snapshot: HostOpsSnapshot?
     @State private var loading = true
     @State private var error: String?
     @State private var logText: String?
     @State private var logFilter = ""
+    @State private var portQuery = ""
+    @State private var portLocalOnly = false
     @State private var sdQuery = ""
     @State private var sdFailedOnly = false
     @State private var sdSudo = false
+    @State private var cronQuery = ""
     @State private var tailPath = "/var/log/syslog"
     @State private var tailFollow = false
 
@@ -137,13 +141,17 @@ struct HostOpsSheet: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 10) {
-                Picker("", selection: $tab) {
-                    Text("Docker").tag(0)
-                    Text("systemd").tag(1)
-                    Text("ops.tab.tail").tag(2)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        opsTabChip("ops.tab.ports", 0)
+                        opsTabChip("Docker", 1, localized: false)
+                        opsTabChip("systemd", 2, localized: false)
+                        opsTabChip("ops.tab.firewall", 3)
+                        opsTabChip("ops.tab.cron", 4)
+                        opsTabChip("ops.tab.tail", 5)
+                    }
+                    .padding(.horizontal)
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
 
                 if let error {
                     Text(error)
@@ -154,9 +162,15 @@ struct HostOpsSheet: View {
                 }
 
                 if tab == 0 {
-                    dockerTab
+                    portsTab
                 } else if tab == 1 {
+                    dockerTab
+                } else if tab == 2 {
                     systemdTab
+                } else if tab == 3 {
+                    firewallTab
+                } else if tab == 4 {
+                    cronTab
                 } else {
                     tailTab
                 }
@@ -198,7 +212,7 @@ struct HostOpsSheet: View {
         .navigationViewStyle(.stack)
         .task { await reload() }
         .task(id: "\(tab)-\(tailFollow)-\(tailPath)") {
-            guard tab == 2, tailFollow, !tailPath.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+            guard tab == 5, tailFollow, !tailPath.trimmingCharacters(in: .whitespaces).isEmpty else { return }
             while !Task.isCancelled {
                 do {
                     logText = try await api.tailRemoteFile(hostId: hostId, path: tailPath.trimmingCharacters(in: .whitespaces), lines: 200)
@@ -207,6 +221,157 @@ struct HostOpsSheet: View {
                     self.error = userMessage(error)
                 }
                 try? await Task.sleep(nanoseconds: 2_500_000_000)
+            }
+        }
+    }
+
+    @ViewBuilder private func opsTabChip(_ label: String, _ index: Int, localized: Bool = true) -> some View {
+        Button {
+            tab = index
+            if index != 5 { logText = nil }
+        } label: {
+            Text(localized ? LocalizedStringKey(label) : LocalizedStringKey(stringLiteral: label))
+                .font(.caption.weight(.medium))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(tab == index ? Color.accentColor : Color(.secondarySystemBackground))
+                .foregroundColor(tab == index ? .white : .primary)
+                .cornerRadius(8)
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var portsTab: some View {
+        if loading && snapshot == nil {
+            ProgressView().frame(maxHeight: .infinity)
+        } else if let s = snapshot, !s.portsAvailable {
+            Text("ops.ports.unavailable").foregroundColor(.secondary).frame(maxHeight: .infinity)
+        } else if let s = snapshot, s.ports.isEmpty {
+            Text("ops.ports.empty").foregroundColor(.secondary).frame(maxHeight: .infinity)
+        } else if let s = snapshot {
+            VStack(spacing: 8) {
+                TextField("ops.ports.search", text: $portQuery)
+                    .textFieldStyle(.roundedBorder)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .padding(.horizontal)
+                Toggle("ops.ports.local_only", isOn: $portLocalOnly)
+                    .font(.caption)
+                    .padding(.horizontal)
+                let filtered = s.ports.filter { p in
+                    (!portLocalOnly || p.localOnly) &&
+                        (portQuery.isEmpty ||
+                            String(p.port).contains(portQuery) ||
+                            p.process.localizedCaseInsensitiveContains(portQuery) ||
+                            p.address.localizedCaseInsensitiveContains(portQuery) ||
+                            p.proto.localizedCaseInsensitiveContains(portQuery))
+                }
+                List(filtered) { p in
+                    let isTcp = p.proto.lowercased().hasPrefix("tcp")
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Text(":\(p.port)").font(.headline.monospacedDigit())
+                                Text(p.proto).font(.caption2).padding(.horizontal, 5).padding(.vertical, 1).background(Color(.tertiarySystemFill)).cornerRadius(4)
+                                Text(p.localOnly ? "ops.ports.local_badge" : "ops.ports.exposed_badge")
+                                    .font(.caption2)
+                                    .foregroundColor(p.localOnly ? .orange : .secondary)
+                            }
+                            let detail = [
+                                "\(p.address):\(p.port)",
+                                p.process.isEmpty ? nil : p.process,
+                                p.pid.map { "PID \($0)" },
+                            ].compactMap { $0 }.joined(separator: " · ")
+                            Text(detail).font(.caption).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        if isTcp, let openTunnels = onOpenTunnels {
+                            Button("ops.ports.tunnel") {
+                                dismiss()
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { openTunnels() }
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+                .listStyle(.plain)
+            }
+        }
+    }
+
+    @ViewBuilder private var firewallTab: some View {
+        if loading && snapshot == nil {
+            ProgressView().frame(maxHeight: .infinity)
+        } else if let s = snapshot, !s.firewallAvailable {
+            Text("ops.firewall.unavailable").foregroundColor(.secondary).frame(maxHeight: .infinity)
+        } else if let s = snapshot {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(s.firewallBackend ?? "firewall").font(.headline)
+                    Text(s.firewallStatus.isEmpty ? (s.firewallActive ? "active" : "inactive") : s.firewallStatus)
+                        .font(.caption.weight(.medium))
+                        .foregroundColor(s.firewallActive ? .green : .orange)
+                }
+                .padding(.horizontal)
+                if s.firewallRules.isEmpty {
+                    Text("ops.firewall.empty").foregroundColor(.secondary).padding(.horizontal)
+                    Spacer()
+                } else {
+                    List(s.firewallRules) { r in
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack {
+                                Text(r.target).font(.subheadline.weight(.semibold))
+                                Spacer()
+                                Text(r.action)
+                                    .font(.caption.weight(.medium))
+                                    .foregroundColor(r.action.uppercased().contains("ALLOW") ? .green : .red)
+                            }
+                            if !r.source.isEmpty {
+                                Text(r.source).font(.caption).foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                    .listStyle(.plain)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var cronTab: some View {
+        if loading && snapshot == nil {
+            ProgressView().frame(maxHeight: .infinity)
+        } else if let s = snapshot, s.cronJobs.isEmpty {
+            Text("ops.cron.empty").foregroundColor(.secondary).frame(maxHeight: .infinity)
+        } else if let s = snapshot {
+            VStack(spacing: 8) {
+                TextField("ops.cron.search", text: $cronQuery)
+                    .textFieldStyle(.roundedBorder)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .padding(.horizontal)
+                let filtered = s.cronJobs.filter { j in
+                    cronQuery.isEmpty ||
+                        j.command.localizedCaseInsensitiveContains(cronQuery) ||
+                        j.schedule.localizedCaseInsensitiveContains(cronQuery) ||
+                        j.human.localizedCaseInsensitiveContains(cronQuery) ||
+                        j.source.localizedCaseInsensitiveContains(cronQuery)
+                }
+                List(filtered) { j in
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Text(j.human).font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Text(j.source).font(.caption2).foregroundColor(.secondary)
+                        }
+                        Text("\(j.schedule)  \(j.command)")
+                            .font(.system(.caption2, design: .monospaced))
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+                .listStyle(.plain)
             }
         }
     }

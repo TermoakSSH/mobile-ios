@@ -77,24 +77,159 @@ struct SystemdUnit: Decodable, Identifiable {
     let description: String
 }
 
+struct DockerSummary: Decodable {
+    let available: Bool
+    let runtime: String?
+    let containers: [DockerContainer]
+
+    enum CodingKeys: String, CodingKey { case available, runtime, containers }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        available = (try? c.decode(Bool.self, forKey: .available)) ?? false
+        runtime = try? c.decodeIfPresent(String.self, forKey: .runtime)
+        containers = (try? c.decode([DockerContainer].self, forKey: .containers)) ?? []
+    }
+}
+
+struct SystemdSummary: Decodable {
+    let available: Bool
+    let units: [SystemdUnit]
+
+    enum CodingKeys: String, CodingKey { case available, units }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        available = (try? c.decode(Bool.self, forKey: .available)) ?? false
+        units = (try? c.decode([SystemdUnit].self, forKey: .units)) ?? []
+    }
+}
+
+struct ListeningPort: Decodable, Identifiable {
+    var id: String { "\(proto)-\(address)-\(port)-\(pid ?? 0)" }
+    let proto: String
+    let address: String
+    let port: Int
+    let process: String
+    let pid: Int?
+    let localOnly: Bool
+
+    enum CodingKeys: String, CodingKey { case proto, address, port, process, pid, localOnly }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        proto = (try? c.decode(String.self, forKey: .proto)) ?? ""
+        address = (try? c.decode(String.self, forKey: .address)) ?? ""
+        port = (try? c.decode(Int.self, forKey: .port)) ?? 0
+        process = (try? c.decode(String.self, forKey: .process)) ?? ""
+        pid = try? c.decodeIfPresent(Int.self, forKey: .pid)
+        localOnly = (try? c.decode(Bool.self, forKey: .localOnly)) ?? false
+    }
+}
+
+struct PortsSummary: Decodable {
+    let available: Bool
+    let tool: String?
+    let ports: [ListeningPort]
+
+    enum CodingKeys: String, CodingKey { case available, tool, ports }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        available = (try? c.decode(Bool.self, forKey: .available)) ?? false
+        tool = try? c.decodeIfPresent(String.self, forKey: .tool)
+        ports = (try? c.decode([ListeningPort].self, forKey: .ports)) ?? []
+    }
+}
+
+struct FirewallRule: Decodable, Identifiable {
+    var id: String { "\(target)-\(action)-\(source)" }
+    let target: String
+    let action: String
+    let source: String
+}
+
+struct FirewallSummary: Decodable {
+    let available: Bool
+    let backend: String?
+    let active: Bool
+    let statusText: String
+    let rules: [FirewallRule]
+
+    enum CodingKeys: String, CodingKey { case available, backend, active, statusText, rules }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        available = (try? c.decode(Bool.self, forKey: .available)) ?? false
+        backend = try? c.decodeIfPresent(String.self, forKey: .backend)
+        active = (try? c.decode(Bool.self, forKey: .active)) ?? false
+        statusText = (try? c.decode(String.self, forKey: .statusText)) ?? ""
+        rules = (try? c.decode([FirewallRule].self, forKey: .rules)) ?? []
+    }
+}
+
+struct CronJob: Decodable, Identifiable {
+    var id: String { "\(source)-\(schedule)-\(command)" }
+    let source: String
+    let schedule: String
+    let human: String
+    let command: String
+}
+
+struct CronSummary: Decodable {
+    let available: Bool
+    let jobs: [CronJob]
+
+    enum CodingKeys: String, CodingKey { case available, jobs }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        available = (try? c.decode(Bool.self, forKey: .available)) ?? false
+        jobs = (try? c.decode([CronJob].self, forKey: .jobs)) ?? []
+    }
+}
+
 struct HostOpsSnapshot: Decodable {
     let dockerAvailable: Bool
     let dockerRuntime: String
     let containers: [DockerContainer]
     let systemdAvailable: Bool
     let units: [SystemdUnit]
+    let portsAvailable: Bool
+    let portsTool: String?
+    let ports: [ListeningPort]
+    let firewallAvailable: Bool
+    let firewallBackend: String?
+    let firewallActive: Bool
+    let firewallStatus: String
+    let firewallRules: [FirewallRule]
+    let cronJobs: [CronJob]
 
     enum CodingKeys: String, CodingKey {
-        case dockerAvailable, dockerRuntime, containers, systemdAvailable, units
+        case docker, systemd, ports, firewall, cron
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        dockerAvailable = (try? c.decode(Bool.self, forKey: .dockerAvailable)) ?? false
-        dockerRuntime = (try? c.decode(String.self, forKey: .dockerRuntime)) ?? "docker"
-        containers = (try? c.decode([DockerContainer].self, forKey: .containers)) ?? []
-        systemdAvailable = (try? c.decode(Bool.self, forKey: .systemdAvailable)) ?? false
-        units = (try? c.decode([SystemdUnit].self, forKey: .units)) ?? []
+        let dk = try? c.decode(DockerSummary.self, forKey: .docker)
+        let sd = try? c.decode(SystemdSummary.self, forKey: .systemd)
+        let pt = try? c.decode(PortsSummary.self, forKey: .ports)
+        let fw = try? c.decode(FirewallSummary.self, forKey: .firewall)
+        let cr = try? c.decode(CronSummary.self, forKey: .cron)
+        dockerAvailable = dk?.available ?? false
+        dockerRuntime = dk?.runtime?.isEmpty == false ? dk!.runtime! : "docker"
+        containers = dk?.containers ?? []
+        systemdAvailable = sd?.available ?? false
+        units = sd?.units ?? []
+        portsAvailable = pt?.available ?? false
+        portsTool = pt?.tool
+        ports = pt?.ports ?? []
+        firewallAvailable = fw?.available ?? false
+        firewallBackend = fw?.backend
+        firewallActive = fw?.active ?? false
+        firewallStatus = fw?.statusText ?? ""
+        firewallRules = fw?.rules ?? []
+        cronJobs = cr?.jobs ?? []
     }
 }
 
@@ -115,11 +250,15 @@ struct CloudSyncResult: Decodable {
 }
 
 private struct LogsResponse: Decodable {
+    let lines: String?
     let logs: String?
+    var text: String { lines ?? logs ?? "" }
 }
 
 private struct TailResponse: Decodable {
+    let lines: String?
     let content: String?
+    var text: String { lines ?? content ?? "" }
 }
 
 private struct CloudListResponse: Decodable {
@@ -162,13 +301,13 @@ extension AccountApi {
 
     func dockerLogs(hostId: String, container: String, lines: Int = 200) async throws -> String {
         let raw = try await apiGet(
-            path: "/api/v1/hosts/\(encodePathComponent(hostId))/ops/docker/\(encodePathComponent(container))/logs?lines=\(lines)"
+            path: "/api/v1/hosts/\(encodePathComponent(hostId))/ops/docker/\(encodePathComponent(container))/logs?tail=\(lines)"
         )
-        return (try opsDecoder().decode(LogsResponse.self, from: Data(raw.utf8))).logs ?? ""
+        return (try opsDecoder().decode(LogsResponse.self, from: Data(raw.utf8))).text
     }
 
     func systemdAction(hostId: String, unit: String, action: String, useSudo: Bool = false) async throws {
-        let body = useSudo ? #"{"use_sudo":true}"# : #"{"use_sudo":false}"#
+        let body = useSudo ? #"{"sudo":true}"# : #"{"sudo":false}"#
         _ = try await apiPost(
             path: "/api/v1/hosts/\(encodePathComponent(hostId))/ops/systemd/\(encodePathComponent(unit))/\(encodePathComponent(action))",
             bodyJson: body
@@ -177,16 +316,16 @@ extension AccountApi {
 
     func systemdLogs(hostId: String, unit: String, lines: Int = 200) async throws -> String {
         let raw = try await apiGet(
-            path: "/api/v1/hosts/\(encodePathComponent(hostId))/ops/systemd/\(encodePathComponent(unit))/logs?lines=\(lines)"
+            path: "/api/v1/hosts/\(encodePathComponent(hostId))/ops/systemd/\(encodePathComponent(unit))/logs?tail=\(lines)"
         )
-        return (try opsDecoder().decode(LogsResponse.self, from: Data(raw.utf8))).logs ?? ""
+        return (try opsDecoder().decode(LogsResponse.self, from: Data(raw.utf8))).text
     }
 
     func tailRemoteFile(hostId: String, path: String, lines: Int = 200) async throws -> String {
         let raw = try await apiGet(
             path: "/api/v1/hosts/\(encodePathComponent(hostId))/logs/tail?path=\(encodeQueryValue(path))&lines=\(lines)"
         )
-        return (try opsDecoder().decode(TailResponse.self, from: Data(raw.utf8))).content ?? ""
+        return (try opsDecoder().decode(TailResponse.self, from: Data(raw.utf8))).text
     }
 
     func listCloudIntegrations() async throws -> [CloudIntegrationInfo] {

@@ -207,9 +207,13 @@ private struct TerminalContent: View {
         }
         .sheet(isPresented: $opsOpen) {
             if let h = hostRecord, let api = opsApi {
-                HostOpsSheet(api: api, hostId: h.id, title: session.displayTitle) { cmd in
-                    session.run(cmd)
-                }
+                HostOpsSheet(
+                    api: api,
+                    hostId: h.id,
+                    title: session.displayTitle,
+                    onExecCommand: { cmd in session.run(cmd) },
+                    onOpenTunnels: { tunnelsHost = h }
+                )
             }
         }
         .sheet(item: Binding(get: { certificatesOf.map(SelectedHost.init) }, set: { certificatesOf = $0?.host })) { e in
