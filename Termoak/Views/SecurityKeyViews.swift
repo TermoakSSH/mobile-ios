@@ -2,6 +2,7 @@ import SwiftUI
 import TermoakKit
 import UIKit
 
+#if SECURITY_KEYS
 // MARK: - The sheet over everything
 
 /// The security key sheet: "Hold your security key near the top of the
@@ -292,6 +293,8 @@ struct NewSecurityKeyView: View {
     }
 }
 
+#endif
+
 /// The security key code of an engine error, if it is one.
 func skCode(_ error: Error) -> SKCode? {
     guard let e = error as? TermoakError else { return nil }
@@ -300,6 +303,7 @@ func skCode(_ error: Error) -> SKCode? {
     return nil
 }
 
+#if SECURITY_KEYS
 /// Loads the keys stored on a security key (resident keys), like `ssh-keygen -K`.
 struct LoadResidentKeysView: View {
     @EnvironmentObject private var model: AppModel
@@ -364,6 +368,8 @@ struct LoadResidentKeysView: View {
         }
     }
 }
+
+#endif
 
 /// "Security key" badge of a key row.
 struct SecurityKeyBadge: View {

@@ -11,14 +11,6 @@
 		<string>applinks:termoak.com</string>
 		<string>applinks:next.termoak.com</string>
 	</array>
-	<!-- FIDO2 security keys (YubiKit): NFC tags (ISO 7816, the FIDO applet
-	     listed in Info.plist) and keys in the USB-C port (CryptoTokenKit). -->
-	<key>com.apple.developer.nfc.readersession.formats</key>
-	<array>
-		<string>TAG</string>
-	</array>
-	<key>com.apple.security.smartcard</key>
-	<true/>
 	<!-- Push notifications (APNs): development or production per build
 	     configuration (APS_ENVIRONMENT in project.yml). The App ID needs the
 	     Push Notifications capability and its provisioning profiles must be

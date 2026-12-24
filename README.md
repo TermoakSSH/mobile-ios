@@ -22,12 +22,10 @@ The same as the Android app:
 - **Live session sharing**: invite by email, team or link; one person types
   at a time, with a waiting room; join with `termoak://join` links.
 - **AI** with approvals, keychain, SFTP files, port forwarding and settings.
-- **FIDO2 security keys** (YubiKey and other FIDO2 keys) for SSH
-  (`sk-ssh-ed25519`, `sk-ecdsa-sha2-nistp256`) by NFC, in the Lightning
-  port (YubiKey 5Ci) or in the USB-C port, with Yubico's
-  [yubikit-swift](https://github.com/Yubico/yubikit-swift): new keys made on
-  the security key, resident keys loaded from it, `id_*_sk` files imported,
-  and the server's sessions confirmed on the phone. **Snippets with
+- **FIDO2 security keys**: out of the iOS build for now (waiting for a
+  permission; the code stays behind `SECURITY_KEYS`). Keys made
+  on the desktop are still listed, but can't sign from this device.
+- **Snippets with
   variables**: `{{host}}`, `{{user}}`, `{{date}}`… filled per host,
   `{{prompt:Branch|main}}`, `{{select:Env|dev|prod}}` and `{{secret:Token}}`.
 - **Hardware keyboard and trackpad** (iPad and iPhone): Ctrl, Option as Meta
