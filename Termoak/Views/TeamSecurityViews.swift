@@ -195,6 +195,7 @@ struct TeamSecurityView: View {
 
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var account: Accounts
+    @ObservedObject private var book = AccessBook.shared
     @State private var policy: TeamSecurityPolicy?
     @State private var members: [TeamComplianceMember] = []
     @State private var error: String?
@@ -208,6 +209,7 @@ struct TeamSecurityView: View {
         Form {
             if !canManage { Section { Text("team_security.read_only").font(.footnote).foregroundColor(.secondary) } }
             CAPanel(accountId: accountId, teamId: teamId, teamName: teamName)
+            if book.hostCa(accountId) { HostCaPanel(accountId: accountId, teamId: teamId, teamName: teamName) }
             if let p = Binding($policy) {
                 TeamPolicySections(policy: p, canManage: canManage) { save() }
                 if saved { Section { Text("team_security.saved").foregroundColor(Brand.green) } }
@@ -401,6 +403,7 @@ struct CertificatesView: View {
             }
             if let id = accountId ?? accounts.first?.id {
                 CAPanel(accountId: id, teamId: nil, teamName: nil).id(id)
+                if book.hostCa(id) { HostCaPanel(accountId: id, teamId: nil, teamName: nil).id("host-" + id) }
                 Section {
                     if mine.isEmpty { Text("certs.mine_empty").foregroundColor(.secondary) }
                     ForEach(mine.prefix(30), id: \.serial) { c in CertificateRow(cert: c) }

@@ -48435,6 +48435,1198 @@
           }
         }
       }
+    },
+    "access.approvals %lld %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld approvals"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld aprobaciones"
+          }
+        }
+      }
+    },
+    "access.approve.last": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yours is the last approval it needs: the window opens now, for the shortest time anyone gave."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tuya es la última aprobación que falta: la ventana se abre ahora, con el menor tiempo que alguien haya dado."
+          }
+        }
+      }
+    },
+    "access.approve.several %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Several people must approve this: after you, %lld more person has to."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Several people must approve this: after you, %lld more have to."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deben aprobarla varias personas: después de ti falta %lld más."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deben aprobarla varias personas: después de ti faltan %lld más."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "access.notice.updated %@ %lld %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your request for %1$@ has %2$lld of %3$lld approvals"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu solicitud para %1$@ tiene %2$lld de %3$lld aprobaciones"
+          }
+        }
+      }
+    },
+    "access_policy.error.few_approvers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are fewer approvers than people who must approve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay menos aprobadores que personas que deben aprobar"
+          }
+        }
+      }
+    },
+    "access_policy.error.needed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The people who must approve must be a number from 1 to 10"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las personas que deben aprobar tienen que ser un número del 1 al 10"
+          }
+        }
+      }
+    },
+    "access_policy.needed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People who must approve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personas que deben aprobar"
+          }
+        }
+      }
+    },
+    "access_policy.needed_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 to 10. With more than one, the window opens with the last approval; one denial closes the request."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 1 a 10. Con más de una, la ventana se abre con la última aprobación; una sola denegación cierra la solicitud."
+          }
+        }
+      }
+    },
+    "audit.action.host_ca_create": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host authority created"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoridad de hosts creada"
+          }
+        }
+      }
+    },
+    "audit.action.host_ca_disable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host authority disabled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoridad de hosts desactivada"
+          }
+        }
+      }
+    },
+    "audit.action.host_ca_rotate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host authority rotated"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoridad de hosts rotada"
+          }
+        }
+      }
+    },
+    "audit.action.host_cert_issue": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host certificate signed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certificado de host firmado"
+          }
+        }
+      }
+    },
+    "audit.action.host_cert_revoke": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host certificate revoked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certificado de host revocado"
+          }
+        }
+      }
+    },
+    "error.access_already_approved": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have already approved this request: the others are missing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya has aprobado esta solicitud: faltan las demás personas"
+          }
+        }
+      }
+    },
+    "error.access_not_enough_approvers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are not enough people who can approve: add approvers or ask for fewer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay bastantes personas que puedan aprobar: añade aprobadores o pide menos"
+          }
+        }
+      }
+    },
+    "error.host_certificate_revoked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the certificate or the key of this host has been revoked: do not trust it until whoever manages it explains why"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el certificado o la clave de este host se ha revocado: no confíes en él hasta que quien lo gestiona explique por qué"
+          }
+        }
+      }
+    },
+    "error.host_key_unreadable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read a public key in /etc/ssh on the host: paste it instead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido leer ninguna clave pública en /etc/ssh del host: pégala tú"
+          }
+        }
+      }
+    },
+    "host_ca.cert.none": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This host has no certificate yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este host todavía no tiene certificado."
+          }
+        }
+      }
+    },
+    "host_ca.cert.soon %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renew it: ends %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renuévalo: termina el %@"
+          }
+        }
+      }
+    },
+    "host_ca.certs.empty": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No host has been signed yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se ha firmado ningún host."
+          }
+        }
+      }
+    },
+    "host_ca.certs.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host certificates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certificados de host"
+          }
+        }
+      }
+    },
+    "host_ca.copied.known_hosts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "known_hosts line copied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea de known_hosts copiada"
+          }
+        }
+      }
+    },
+    "host_ca.create": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create host authority"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear autoridad de hosts"
+          }
+        }
+      }
+    },
+    "host_ca.created": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host certificate authority created: now sign your hosts from their menu"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoridad de hosts creada: ahora firma tus hosts desde su menú"
+          }
+        }
+      }
+    },
+    "host_ca.disable.message": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The apps stop trusting its certificates now: each host is checked by its known key again, and unknown ones ask. Nothing changes on the hosts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las apps dejan de confiar en sus certificados ahora: cada host vuelve a comprobarse por su clave conocida y los desconocidos preguntan. En los hosts no cambia nada."
+          }
+        }
+      }
+    },
+    "host_ca.disable.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable the host certificate authority"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar la autoridad de certificación de hosts"
+          }
+        }
+      }
+    },
+    "host_ca.disabled": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host certificate authority disabled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoridad de hosts desactivada"
+          }
+        }
+      }
+    },
+    "host_ca.hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vouches for your hosts: the apps trust a signed host without asking about its key, also after reinstalling it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responde por tus hosts: las apps confían en un host firmado sin preguntar por su clave, también después de reinstalarlo."
+          }
+        }
+      }
+    },
+    "host_ca.how": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign a host from its menu, with “Host certificate…”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma un host desde su menú, con «Certificado de host…»."
+          }
+        }
+      }
+    },
+    "host_ca.known_hosts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For other SSH clients (known_hosts)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para otros clientes SSH (known_hosts)"
+          }
+        }
+      }
+    },
+    "host_ca.known_hosts_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Termoak apps need nothing. In OpenSSH, change * to the names of your hosts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las apps de Termoak no necesitan nada. En OpenSSH, cambia * por los nombres de tus hosts."
+          }
+        }
+      }
+    },
+    "host_ca.menu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host certificate…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certificado de host…"
+          }
+        }
+      }
+    },
+    "host_ca.none": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no host certificate authority yet. With one, nobody has to accept an unknown host key again, and a changed key only passes if it is signed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay autoridad de certificación de hosts. Con una, nadie tiene que aceptar otra vez una clave de host desconocida, y una clave cambiada solo pasa si está firmada."
+          }
+        }
+      }
+    },
+    "host_ca.retiring %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous authority %1$@ is still trusted until %2$@: sign its hosts again before then"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La autoridad anterior %1$@ sigue siendo de confianza hasta el %2$@: vuelve a firmar sus hosts antes"
+          }
+        }
+      }
+    },
+    "host_ca.revoke.message %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The apps stop trusting the certificate of %@ and refuse to connect while it presents it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las apps dejan de confiar en el certificado de %@ y se niegan a conectar mientras lo presente."
+          }
+        }
+      }
+    },
+    "host_ca.revoke_key.button": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoke a host key…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revocar una clave de host…"
+          }
+        }
+      }
+    },
+    "host_ca.revoke_key.message": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For a host key that leaked or was copied: every certificate for it is revoked, it gets no more, and the apps refuse hosts that present it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para una clave de host filtrada o copiada: se revocan todos sus certificados, no recibe más y las apps rechazan los hosts que la presenten."
+          }
+        }
+      }
+    },
+    "host_ca.revoke_key.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoke a host key"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revocar una clave de host"
+          }
+        }
+      }
+    },
+    "host_ca.revoked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revocado"
+          }
+        }
+      }
+    },
+    "host_ca.rotate.message": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new authority signs from now on. The apps keep trusting the current one during the overlap: sign every host again before it ends."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una autoridad nueva firma a partir de ahora. Las apps siguen confiando en la actual durante el solapamiento: vuelve a firmar todos los hosts antes de que termine."
+          }
+        }
+      }
+    },
+    "host_ca.rotate.overlap_error": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The overlap must be 1–2160 hours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El solapamiento debe ser de 1 a 2160 horas"
+          }
+        }
+      }
+    },
+    "host_ca.rotate.overlap_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1–2160 (90 days). After it, a host with an old certificate is checked by its key, as before."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 1 a 2160 (90 días). Después, un host con un certificado antiguo se comprueba por su clave, como antes."
+          }
+        }
+      }
+    },
+    "host_ca.rotate.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate the host certificate authority"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotar la autoridad de certificación de hosts"
+          }
+        }
+      }
+    },
+    "host_ca.rotated": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host certificate authority rotated: now sign your hosts again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoridad de hosts rotada: ahora vuelve a firmar tus hosts"
+          }
+        }
+      }
+    },
+    "host_ca.sign.days": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It lasts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dura"
+          }
+        }
+      }
+    },
+    "host_ca.sign.done": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The host is signed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El host está firmado."
+          }
+        }
+      }
+    },
+    "host_ca.sign.hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The authority signs the host's key for these names. The apps then trust it without asking."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La autoridad firma la clave del host para estos nombres. Así las apps confían en él sin preguntar."
+          }
+        }
+      }
+    },
+    "host_ca.sign.how": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo"
+          }
+        }
+      }
+    },
+    "host_ca.sign.how_install": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install it now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalarlo ahora"
+          }
+        }
+      }
+    },
+    "host_ca.sign.how_install_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server connects to the host, installs the certificate as root (or with sudo without a password) and checks that the host presents it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor se conecta al host, instala el certificado como root (o con sudo sin contraseña) y comprueba que el host lo presenta."
+          }
+        }
+      }
+    },
+    "host_ca.sign.how_key": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste its key"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar su clave"
+          }
+        }
+      }
+    },
+    "host_ca.sign.how_key_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For a host the server cannot reach. You vouch that the key is really the host's."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para un host al que el servidor no llega. Tú respondes de que la clave es de verdad la del host."
+          }
+        }
+      }
+    },
+    "host_ca.sign.how_script": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give me the script"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dame el script"
+          }
+        }
+      }
+    },
+    "host_ca.sign.how_script_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server connects only to read the host's public key. You run the script on the host."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor se conecta solo para leer la clave pública del host. Tú ejecutas el script en el host."
+          }
+        }
+      }
+    },
+    "host_ca.sign.install_failed %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It could not be installed: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido instalar: %@"
+          }
+        }
+      }
+    },
+    "host_ca.sign.installed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed and installed: the host already presents its certificate."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmado e instalado: el host ya presenta su certificado."
+          }
+        }
+      }
+    },
+    "host_ca.sign.key": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host's public key"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave pública del host"
+          }
+        }
+      }
+    },
+    "host_ca.sign.key_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The content of /etc/ssh/ssh_host_ed25519_key.pub on the host."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El contenido de /etc/ssh/ssh_host_ed25519_key.pub en el host."
+          }
+        }
+      }
+    },
+    "host_ca.sign.managers_only": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whoever manages the certificate authority can sign it: the team's owners and admins, or the vault's owner."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede firmarlo quien gestiona la autoridad de certificación: los propietarios y administradores del equipo o el dueño de la bóveda."
+          }
+        }
+      }
+    },
+    "host_ca.sign.names": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other names and addresses"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros nombres y direcciones"
+          }
+        }
+      }
+    },
+    "host_ca.sign.names_hint %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besides %@, which always goes in. Separated by commas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Además de %@, que siempre se incluye. Separados por comas."
+          }
+        }
+      }
+    },
+    "host_ca.sign.no_ca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create the host certificate authority first, in the team's security or in your account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea antes la autoridad de hosts, en la seguridad del equipo o en tu cuenta."
+          }
+        }
+      }
+    },
+    "host_ca.sign.ok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmar"
+          }
+        }
+      }
+    },
+    "host_ca.sign.renew": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a firmar"
+          }
+        }
+      }
+    },
+    "host_ca.sign.script_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the command on the host as a user with sudo. It only has public data, checks sshd -t (restoring the old config if it fails) and reloads sshd without closing sessions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega el comando en el host con un usuario con sudo. Solo contiene datos públicos, comprueba sshd -t (restaura la configuración si falla) y recarga sshd sin cerrar sesiones."
+          }
+        }
+      }
+    },
+    "host_ca.sign.title %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host certificate · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certificado de host · %@"
+          }
+        }
+      }
+    },
+    "host_ca.sign.years %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld year"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld years"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld año"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld años"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "host_ca.signed %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld valid certificate"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld valid certificates"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld certificado válido"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld certificados válidos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "host_ca.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host certificate authority"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoridad de certificación de hosts"
+          }
+        }
+      }
+    },
+    "host_ca.revoke.title %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoke the certificate of %@?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Revocar el certificado de %@?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

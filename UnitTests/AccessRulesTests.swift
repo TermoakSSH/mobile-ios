@@ -101,7 +101,7 @@ final class AccessRulesTests: XCTestCase {
         XCTAssertEqual(AccessRules.code(ofMessage: "there is no certificate authority for this vault"), "ca_not_configured")
         XCTAssertEqual(AccessRules.code(ofMessage: "access_expired"), "access_expired")
         XCTAssertNil(AccessRules.code(ofMessage: "connection refused"))
-        XCTAssertEqual(AccessRules.errorCodes.count, 22)
+        XCTAssertEqual(AccessRules.errorCodes.count, 26)
     }
 
     func testTheCa() {

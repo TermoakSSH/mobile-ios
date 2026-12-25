@@ -95,10 +95,13 @@ struct AccessEventRequest: Equatable {
     var decidedByName: String?
     var decisionReason: String?
     var endsAt: Int64?
+    /// People who must approve, and those who have (0.8).
+    var approvalsNeeded = 1
+    var approvalsGiven = 0
 }
 
 enum AccessNotice: Equatable {
-    case created, approved, denied, deniedReason, revoked, expired, ended
+    case created, approved, updated, denied, deniedReason, revoked, expired, ended
 }
 
 enum AccessRequestProblem: Equatable { case reason, reasonLong, duration }
@@ -240,7 +243,8 @@ enum AccessRules {
                 AccessEventRequest(id: id, requesterId: r["requester_id"] as? String ?? "", requesterName: name,
                                    targetLabel: r["target_label"] as? String ?? "", minutes: (r["minutes"] as? Int) ?? 0,
                                    status: r["status"] as? String ?? "", decidedByName: r["decided_by_name"] as? String,
-                                   decisionReason: r["decision_reason"] as? String, endsAt: i64("ends_at")))
+                                   decisionReason: r["decision_reason"] as? String, endsAt: i64("ends_at"),
+                                   approvalsNeeded: max(Int(i64("approvals_needed") ?? 1), 1), approvalsGiven: (r["approvals"] as? [Any])?.count ?? 0))
     }
 
     static func notice(me: String?, event: String, request r: AccessEventRequest) -> AccessNotice? {
@@ -248,6 +252,8 @@ enum AccessRules {
         switch event {
         case "created": return mine ? nil : .created
         case "approved": return mine ? .approved : nil
+        // One more approval, others missing.
+        case "updated": return mine ? .updated : nil
         case "denied": return !mine ? nil : ((r.decisionReason ?? "").isEmpty ? .denied : .deniedReason)
         case "revoked": return mine ? .revoked : nil
         case "expired": return mine ? .expired : nil
@@ -277,7 +283,7 @@ enum AccessRules {
         "self_approval_forbidden", "not_an_approver", "ca_not_configured", "ca_exists", "certificate_key_not_owned",
         "certificate_key_revoked", "certificate_proof_invalid", "certificate_no_principals", "team_2fa_required",
         "policy_requires_2fa", "ai_forbidden_by_policy", "networks_forbidden_by_policy", "recording_required",
-        "invalid_reason",
+        "invalid_reason", "access_not_enough_approvers", "access_already_approved", "host_certificate_revoked", "host_key_unreadable",
     ]
 
     /// The server's (or the engine's) English texts of these codes, for

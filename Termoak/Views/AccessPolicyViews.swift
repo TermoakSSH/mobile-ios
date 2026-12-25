@@ -81,6 +81,7 @@ struct AccessPolicyEditor: View {
 
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var account: Accounts
+    @ObservedObject private var book = AccessBook.shared
     @Environment(\.dismiss) private var dismiss
     @State private var loaded = false
     @State private var own: AccessPolicyRecord?
@@ -90,6 +91,7 @@ struct AccessPolicyEditor: View {
     @State private var people: [(id: String, name: String)] = []
     @State private var maxText = "60"
     @State private var ttlText = "240"
+    @State private var needed = "1"
     @State private var managers = false
     @State private var selfApproval = false
     @State private var record = false
@@ -102,6 +104,11 @@ struct AccessPolicyEditor: View {
     @State private var error: String?
 
     private var handle: AccountHandle? { try? model.core.account(accountId: vault.accountId) }
+    /// The server can ask for the approval of several people (0.8).
+    private var several: Bool { book.multiApproval(vault.accountId) }
+    private var neededProblem: HostCaRules.NeededProblem? {
+        several && approval ? HostCaRules.neededProblem(needed, chosen: people.filter { approvers.contains($0.id) }.count) : nil
+    }
 
     var body: some View {
         Form {
@@ -128,6 +135,17 @@ struct AccessPolicyEditor: View {
                         })) { Text(verbatim: p.name) }
                     }
                 } header: { Text("access_policy.approvers") } footer: { Text("access_policy.approvers_hint") }
+                if several {
+                    Section {
+                        TextField("access_policy.needed", text: $needed).keyboardType(.numberPad)
+                    } header: { Text("access_policy.needed") } footer: {
+                        switch neededProblem {
+                        case .number: Text("access_policy.error.needed").foregroundColor(Brand.red)
+                        case .fewApprovers: Text("access_policy.error.few_approvers").foregroundColor(Brand.red)
+                        case nil: Text("access_policy.needed_hint")
+                        }
+                    }
+                }
             }
             Section {
                 TextField("cert_fields.principals", text: $principals).font(.body.monospaced()).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -146,7 +164,8 @@ struct AccessPolicyEditor: View {
             if let error { Section { Text(verbatim: error).foregroundColor(Brand.red) } }
             Section {
                 Button("access_policy.save") { save() }
-                    .disabled(approval && (AccessRules.number(maxText, in: 1...10080) == nil || AccessRules.number(ttlText, in: 5...10080) == nil))
+                    .disabled(approval && (AccessRules.number(maxText, in: 1...10080) == nil || AccessRules.number(ttlText, in: 5...10080) == nil
+                                           || neededProblem != nil))
                 if own != nil {
                     Button("access_policy.remove", role: .destructive) { remove() }
                 }
@@ -193,6 +212,7 @@ struct AccessPolicyEditor: View {
                 approvers = own == nil ? [] : Set(p.approvers)
                 maxText = String(p.maxMinutes)
                 ttlText = String(p.requestTtlMinutes)
+                needed = String(p.approvalsNeeded ?? 1)
                 managers = p.requireForManagers
                 selfApproval = p.allowSelfApproval
                 record = p.recordSessions
@@ -225,7 +245,9 @@ struct AccessPolicyEditor: View {
             extensions: customExt ? certExtensions.filter { extensions.contains($0) } : nil,
             sourceAddress: s.isEmpty ? nil : s,
             forceCommand: f.isEmpty ? nil : f,
-            recordSessions: record)
+            recordSessions: record,
+            // Left out: the server keeps the number it has.
+            approvalsNeeded: several && approval ? AccessRules.number(needed, in: 1...HostCaRules.maxApprovalsNeeded).map { UInt32($0) } : nil)
         Task {
             do {
                 own = try await h.setAccessPolicy(vaultId: vault.id, targetKind: .of(kind), targetId: targetId, policy: p)

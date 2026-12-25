@@ -514,6 +514,11 @@ struct AccessRequestRow: View {
                 Label(String(localized: "access.window.until \(AccessTexts.clock(end)) \(AccessTexts.left(left))"), systemImage: "timer")
                     .font(.caption).foregroundColor(AccessRules.endingSoon(left) ? Brand.amber : Brand.green)
             }
+            if r.approvalsNeeded > 1 {
+                let given = String(localized: "access.approvals \(r.approvals.count) \(Int(r.approvalsNeeded))")
+                Text(verbatim: ([given] + r.approvals.map(\.name).filter { !$0.isEmpty }).joined(separator: " · "))
+                    .font(.caption).foregroundColor(.secondary)
+            }
             if let who = r.decidedByName, !who.isEmpty, r.status != .pending {
                 let note = r.decisionReason ?? ""
                 Text(verbatim: note.isEmpty ? String(localized: "access.decided_by \(who)") : String(localized: "access.decision_note \(who) \(note)"))
@@ -538,6 +543,10 @@ struct ApproveSheet: View {
             Form {
                 Section {
                     Text(verbatim: String(localized: "access.summary \(request.requester) \(AccessTexts.targetLabel(request)) \(AccessTexts.duration(Int(request.minutes))) \(request.reason)"))
+                    if request.approvalsNeeded > 1 {
+                        let others = request.missingApprovals - 1
+                        Text(verbatim: others > 0 ? String(localized: "access.approve.several \(others)") : String(localized: "access.approve.last"))
+                    }
                 }
                 Section {
                     Picker("access.approve.window", selection: $minutes) {

@@ -36,6 +36,7 @@ struct HostsView: View {
     /// Teams security: Request access for a host, or an access policy to edit.
     @State private var requestingAccess: SshHost?
     @State private var editingPolicy: PolicyTarget?
+    @State private var certifying: SshHost?
     /// The 2FA banner's "Set up two-step verification".
     @State private var twoFactorFor: String?
     @ObservedObject private var accessBook = AccessBook.shared
@@ -323,6 +324,9 @@ struct HostsView: View {
             .navigationViewStyle(.stack)
             .environmentObject(model).environmentObject(account)
         }
+        .sheet(item: Binding(get: { certifying.map(SelectedHost.init) }, set: { certifying = $0?.host })) { e in
+            HostCertificateView(host: e.host).environmentObject(model)
+        }
         .sheet(item: $editingPolicy) { t in
             NavigationView {
                 AccessPolicyEditor(vault: t.vault, kind: t.kind, targetId: t.id, name: t.name)
@@ -594,7 +598,7 @@ struct HostsView: View {
             sessions.showing, editing != nil, editedGroup != nil, generatingKey, importingKey, importingConfig, exporting, quickConnecting,
             transferring != nil, addingAccount, resuming != nil, managingAccounts, showingVaults,
             filesHost != nil, tunnelsHost != nil, deleting != nil, deletingGroup != nil, deletingSelection, notice != nil,
-            viewing != nil, snippetPick != nil, snippetRun != nil, keyMenuHost != nil,
+            viewing != nil, certifying != nil, snippetPick != nil, snippetRun != nil, keyMenuHost != nil,
         ]
         return shown.contains(true)
     }
@@ -1089,6 +1093,10 @@ struct HostsView: View {
             Button { editingPolicy = PolicyTarget(vault: v, kind: "host", id: host.id, name: host.displayName) } label: {
                 Label("access.menu.policy", systemImage: "checkmark.shield")
             }
+        }
+        // The authority that vouches for hosts: sign this one (0.8).
+        if let v = account.vault(host.accountId, host.vaultId), v.canManage, !host.isTelnet, accessBook.hostCa(host.accountId) {
+            Button { certifying = host } label: { Label("host_ca.menu", systemImage: "checkmark.seal") }
         }
         HostStatusMenuItem(host: host)
         // Through its private network: the server tests it (only when asked).

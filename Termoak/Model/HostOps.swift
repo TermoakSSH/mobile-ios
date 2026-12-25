@@ -125,3 +125,37 @@ struct CloudApi {
         CloudRules.report(try await api.apiPost(path: "\(CloudRules.path)/\(id)/sync", bodyJson: "{}"))
     }
 }
+
+/// The host CA of a team (`teamId`) or yours (`nil`), and the certificate of a host.
+struct HostCaApi {
+    let api: AccountApi
+
+    func authority(_ teamId: String?) async throws -> HostCa { HostCaRules.authority(try await api.apiGet(path: HostCaRules.path(teamId))) }
+
+    func create(_ teamId: String?, algorithm: String) async throws { try await post(HostCaRules.path(teamId), ["algorithm": algorithm]) }
+
+    func rotate(_ teamId: String?, overlapHours: Int) async throws {
+        try await post(HostCaRules.path(teamId) + "/rotate", ["overlap_hours": overlapHours])
+    }
+
+    func disable(_ teamId: String?, confirm: String) async throws { _ = try await api.apiDelete(path: HostCaRules.disablePath(teamId, confirm: confirm)) }
+
+    func certificates(_ teamId: String?) async throws -> [HostCert] {
+        HostCaRules.certificates(try await api.apiGet(path: HostCaRules.path(teamId) + "/certificates?limit=200"))
+    }
+
+    func revoke(_ teamId: String?, serial: Int64) async throws { try await post(HostCaRules.path(teamId) + "/revoke", ["serial": serial]) }
+
+    /// A host's key: every certificate for it, and it gets no more.
+    func revokeKey(_ teamId: String?, _ key: String) async throws {
+        try await post(HostCaRules.path(teamId) + "/revoke", ["public_key": key.trimmingCharacters(in: .whitespacesAndNewlines)])
+    }
+
+    func ofHost(_ hostId: String) async throws -> HostCertInfo { HostCaRules.ofHost(try await api.apiGet(path: HostCaRules.hostPath(hostId))) }
+
+    func sign(_ hostId: String, _ body: [String: Any]) async throws -> SignedHost {
+        HostCaRules.signed(try await api.apiPost(path: HostCaRules.hostPath(hostId), bodyJson: CloudRules.json(body)))
+    }
+
+    private func post(_ path: String, _ body: [String: Any]) async throws { _ = try await api.apiPost(path: path, bodyJson: CloudRules.json(body)) }
+}

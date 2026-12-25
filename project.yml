@@ -153,6 +153,7 @@ targets:
       - path: Termoak/Model/AuditRules.swift
       - path: Termoak/Model/OpsRules.swift
       - path: Termoak/Model/CloudRules.swift
+      - path: Termoak/Model/HostCaRules.swift
       - path: Termoak/Model/SyntaxHighlight.swift
     settings:
       base:

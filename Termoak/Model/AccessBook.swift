@@ -90,6 +90,8 @@ extension AccessRequestInfo {
         AccessRules.isActive(status: status.name, startsAt: startsAt, endsAt: endsAt, now: now)
     }
     var requester: String { requesterName.isEmpty ? requesterEmail : requesterName }
+    /// People who must still approve.
+    var missingApprovals: Int { max(Int(approvalsNeeded) - approvals.count, 0) }
 }
 
 extension HostAccessInfo {
@@ -120,6 +122,8 @@ final class AccessBook: ObservableObject {
     static let shared = AccessBook()
 
     @Published private(set) var supported: [String: Bool] = [:]
+    /// What the server has besides (`host_ca`, `multi_approval`: 0.8).
+    @Published private(set) var extras: [String: Set<String>] = [:]
     @Published private(set) var approvals: [String: [AccessRequestInfo]] = [:]
     @Published private(set) var mine: [String: [AccessRequestInfo]] = [:]
     @Published private(set) var hosts: [String: HostAccessInfo] = [:]
@@ -132,6 +136,10 @@ final class AccessBook: ObservableObject {
     private static let fresh: TimeInterval = 30
 
     func isSupported(_ accountId: String?) -> Bool { accountId.map { supported[$0] == true } ?? false }
+    /// The server has an authority for hosts.
+    func hostCa(_ accountId: String?) -> Bool { accountId.map { extras[$0]?.contains("host_ca") == true } ?? false }
+    /// The server can ask for the approval of several people.
+    func multiApproval(_ accountId: String?) -> Bool { accountId.map { extras[$0]?.contains("multi_approval") == true } ?? false }
     var anySupported: Bool { supported.values.contains(true) }
 
     private func handle(_ accountId: String) -> AccountHandle? { try? core?.account(accountId: accountId) }
@@ -142,7 +150,9 @@ final class AccessBook: ObservableObject {
         guard let h = handle(accountId) else { return }
         if let info = try? await h.apiRequest(method: .get, path: "/api/v1/info", bodyJson: nil),
            let d = info.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
-            supported[accountId] = (o["features"] as? [String: Any])?["teams_security"] is [String: Any]
+            let features = o["features"] as? [String: Any]
+            supported[accountId] = features?["teams_security"] is [String: Any]
+            extras[accountId] = HostCaRules.extras(features)
         }
         if isSupported(accountId) {
             await refresh(accountId)
@@ -152,6 +162,7 @@ final class AccessBook: ObservableObject {
 
     func forget(_ accountId: String) {
         supported[accountId] = nil
+        extras[accountId] = nil
         approvals[accountId] = nil
         mine[accountId] = nil
         team2fa[accountId] = nil
@@ -251,6 +262,10 @@ enum AccessTexts {
         case "networks_forbidden_by_policy": return String(localized: "error.networks_forbidden_by_policy")
         case "recording_required": return String(localized: "error.recording_required")
         case "invalid_reason": return String(localized: "error.invalid_reason")
+        case "access_not_enough_approvers": return String(localized: "error.access_not_enough_approvers")
+        case "access_already_approved": return String(localized: "error.access_already_approved")
+        case "host_certificate_revoked": return String(localized: "error.host_certificate_revoked")
+        case "host_key_unreadable": return String(localized: "error.host_key_unreadable")
         default: return nil
         }
     }
@@ -328,6 +343,7 @@ enum AccessTexts {
         switch n {
         case .created: return String(localized: "access.notice.created \(r.requesterName) \(t) \(duration(r.minutes))")
         case .approved: return String(localized: "access.notice.approved \(t) \(r.endsAt.map(clock) ?? "")")
+        case .updated: return String(localized: "access.notice.updated \(t) \(r.approvalsGiven) \(r.approvalsNeeded)")
         case .denied: return String(localized: "access.notice.denied \(t)")
         case .deniedReason: return String(localized: "access.notice.denied_reason \(t) \(r.decisionReason ?? "")")
         case .revoked: return String(localized: "access.notice.revoked \(r.decidedByName ?? "") \(t)")
