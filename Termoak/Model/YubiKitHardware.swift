@@ -1,3 +1,5 @@
+// Only with SECURITY_KEYS (project.yml): it needs YubiKit and its entitlements.
+#if SECURITY_KEYS
 import CoreNFC
 import ExternalAccessory
 import Foundation
@@ -332,3 +334,4 @@ private final class YubiKeyDevice: SKDevice, @unchecked Sendable {
         }
     }
 }
+#endif

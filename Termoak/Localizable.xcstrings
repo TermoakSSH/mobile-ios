@@ -31908,6 +31908,22 @@
         }
       }
     },
+    "security_keys.error.no_device_elsewhere": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No security key is available: open Termoak (signed in) on the computer that has it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna llave de seguridad disponible: abre Termoak (con la sesión iniciada) en el equipo que la tenga."
+          }
+        }
+      }
+    },
     "security_keys.error.not_found": {
       "localizations": {
         "en": {

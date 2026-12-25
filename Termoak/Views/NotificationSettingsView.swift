@@ -57,7 +57,7 @@ struct NotificationSettingsView: View {
                     Text(st.registered && st.platform == "apns" ? "push.settings.on" : "push.settings.waiting")
                         .foregroundColor(.secondary)
                 }
-                ForEach(st.kinds, id: \.self) { kind in
+                ForEach(Self.shown(st.kinds), id: \.self) { kind in
                     Toggle(isOn: kindBinding(id, kind)) { Text(Self.label(kind)) }
                 }
                 Toggle(isOn: whenOnlineBinding(id)) {
@@ -122,6 +122,15 @@ struct NotificationSettingsView: View {
                 self.error = errorMessage(error)
             }
         }
+    }
+
+    /// Without security keys in the build, their requests are not offered.
+    private static func shown(_ kinds: [String]) -> [String] {
+        #if SECURITY_KEYS
+        return kinds
+        #else
+        return kinds.filter { $0 != "security_key_request" }
+        #endif
     }
 
     /// The name of a kind (the server's `kinds`; an unknown one as it comes).

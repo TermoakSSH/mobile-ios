@@ -1,6 +1,7 @@
 import Foundation
 import TermoakKit
 
+#if SECURITY_KEYS
 /// The app's security keys: the flow (SecurityKeys.swift) on YubiKit with
 /// the sheet (SecurityKeyViews.swift), as the engine's `SecurityKeyHandler`.
 /// Set on the core when the vault opens, before any events socket, so the
@@ -97,6 +98,8 @@ final class AppSecurityKeys: SecurityKeyHandler, @unchecked Sendable {
     }
 }
 
+#endif
+
 // MARK: - Texts
 
 /// The user's text of a security key error code, with the device's own
@@ -106,7 +109,12 @@ func securityKeyText(_ code: SKCode, message: String = "") -> String {
     let text: String
     switch code {
     case .required: text = String(localized: "security_keys.error.required")
-    case .noDevice: text = String(localized: "security_keys.error.no_device")
+    case .noDevice:
+        #if SECURITY_KEYS
+        text = String(localized: "security_keys.error.no_device")
+        #else
+        text = String(localized: "security_keys.error.no_device_elsewhere")
+        #endif
     case .timeout: text = String(localized: "security_keys.error.timeout")
     case .cancelled: text = String(localized: "security_keys.error.cancelled")
     case .notFound: text = String(localized: "security_keys.error.not_found")

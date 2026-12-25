@@ -32,4 +32,4 @@ Use the official server termoak.com or your own Termoak server, even several at 
 SECURITY
 Two-step verification, app lock with Face ID, encrypted secrets and open source (AGPL-3.0), so you can audit it or run your own server.
 
-Free, no ads, no card required. Also available for Windows, macOS, Linux and Android.
+Free, no ads, no card required.

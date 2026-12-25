@@ -8,8 +8,10 @@ struct KeychainView: View {
     @State private var keys: [SshKey] = []
     @State private var generating = false
     @State private var importing = false
+    #if SECURITY_KEYS
     @State private var creatingSk = false
     @State private var loadingSk = false
+    #endif
     @State private var deleting: SshKey?
     @State private var showing: SshKey?
     @State private var installing: SshKey?
@@ -25,11 +27,13 @@ struct KeychainView: View {
                     Menu {
                         Button { generating = true } label: { Label("keychain.menu.generate", systemImage: "key") }
                         Button { importing = true } label: { Label("keychain.menu.import", systemImage: "square.and.arrow.down") }
+                        #if SECURITY_KEYS
                         // FIDO2 security keys (YubiKey...): NFC, Lightning or USB-C.
                         Section("keychain.sk.menu") {
                             Button { creatingSk = true } label: { Label("keychain.sk.new", systemImage: "key.radiowaves.forward") }
                             Button { loadingSk = true } label: { Label("keychain.sk.load", systemImage: "square.and.arrow.down.on.square") }
                         }
+                        #endif
                     } label: { Image(systemName: "plus") }
                 }
             }
@@ -121,8 +125,10 @@ struct KeychainView: View {
         view
             .sheet(isPresented: $generating, onDismiss: load) { GenerateKeyView().environmentObject(model).environmentObject(account) }
             .sheet(isPresented: $importing, onDismiss: load) { ImportKeyView().environmentObject(model).environmentObject(account) }
+            #if SECURITY_KEYS
             .sheet(isPresented: $creatingSk, onDismiss: load) { NewSecurityKeyView().environmentObject(model).environmentObject(account) }
             .sheet(isPresented: $loadingSk, onDismiss: load) { LoadResidentKeysView().environmentObject(model).environmentObject(account) }
+            #endif
             .sheet(item: Binding(get: { showing.map(KeyItem.init) }, set: { showing = $0?.key }), onDismiss: load) { e in
                 KeyDetailView(original: e.key).environmentObject(model).environmentObject(account)
             }

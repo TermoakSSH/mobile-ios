@@ -678,7 +678,11 @@ final class Accounts: ObservableObject {
         case "security_key_request", "security_key_done":
             // The engine answers the request itself (it calls the security
             // key handler); this says which one another device decided.
+            #if SECURITY_KEYS
             if !DemoMode.isOn { AppSecurityKeys.shared.event(event) }
+            #else
+            break
+            #endif
         case "vault":
             // A vault changed, was shared with you or taken away: sync to
             // see it (and to get the notice).
