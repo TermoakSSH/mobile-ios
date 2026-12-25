@@ -70,6 +70,10 @@ private struct TerminalContent: View {
     @State private var tunnelsHost: SshHost?
     @State private var monitorOpen = false
     @State private var opsOpen = false
+    /// A listening port of the host: the tunnels open with the one to it.
+    @State private var tunnelPort: ListeningPort?
+    /// What the server of the host's account can do.
+    @ObservedObject private var serverBook = E2eeBook.shared
     /// Teams security: the team certificates of this connection.
     @State private var certificatesOf: SshHost?
 
@@ -78,12 +82,18 @@ private struct TerminalContent: View {
         session.hostId.flatMap { try? model.core.getHost(id: $0, accountId: session.accountId) }
     }
 
-    /// Server API for live monitor & Ops when signed in to the host's account.
-    private var opsApi: AccountApi? {
-        guard let h = hostRecord, !h.isTelnet, !session.isTelnet else { return nil }
-        guard let accId = h.accountId ?? session.accountId,
-              account.list.contains(where: { $0.id == accId && $0.status == .active }) else { return nil }
-        return model.core.api(for: accId)
+    /// The monitor and the operations of the host (server 0.8).
+    private var opsApi: HostOpsApi? {
+        guard !session.isTelnet, account.list.contains(where: { $0.id == session.accountId && $0.status == .active }) else { return nil }
+        return HostOpsApi.of(hostRecord, core: model.core)
+    }
+
+    /// Writes a command of the operations panel in the terminal; it is not
+    /// run: something else may be running there.
+    private func typeOpsCommand(_ command: String) {
+        opsOpen = false
+        session.typeAiCommand(command, replacing: nil)
+        session.showFlash(String(localized: "ops.docker.shell_ready"))
     }
 
     /// The host's team allows the AI (always without a team policy).
@@ -199,21 +209,22 @@ private struct TerminalContent: View {
         }
         .fullScreenCover(isPresented: $showingFiles) {
             if let f = filesSource {
-                FilesScreen(core: model.core, title: session.label, source: f)
+                FilesScreen(core: model.core, title: session.label, source: f, ops: opsApi)
             }
         }
         .sheet(item: Binding(get: { tunnelsHost.map(SelectedHost.init) }, set: { tunnelsHost = $0?.host })) { e in
-            TunnelsView(host: e.host).environmentObject(model)
+            TunnelsView(host: e.host, port: tunnelPort).environmentObject(model)
         }
         .sheet(isPresented: $opsOpen) {
             if let h = hostRecord, let api = opsApi {
-                HostOpsSheet(
-                    api: api,
-                    hostId: h.id,
-                    title: session.displayTitle,
-                    onExecCommand: { cmd in session.run(cmd) },
-                    onOpenTunnels: { tunnelsHost = h }
-                )
+                HostOpsSheet(api: api, title: h.displayName, onType: session.canWrite ? { typeOpsCommand($0) } : nil) { port in
+                    // One sheet after the other.
+                    opsOpen = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        tunnelPort = port
+                        tunnelsHost = h
+                    }
+                }
             }
         }
         .sheet(item: Binding(get: { certificatesOf.map(SelectedHost.init) }, set: { certificatesOf = $0?.host })) { e in
@@ -344,8 +355,8 @@ private struct TerminalContent: View {
                 if sessions.broadcastActive {
                     BroadcastBanner()
                 }
-                if monitorOpen, let h = hostRecord, let api = opsApi {
-                    LiveMonitorStrip(api: api, hostId: h.id) { monitorOpen = false }
+                if monitorOpen, let api = opsApi {
+                    LiveMonitorStrip(api: api) { monitorOpen = false }.id(api.hostId)
                 }
                 // One terminal, or several side by side on an iPad.
                 PaneArea(focused: session) { s in
@@ -682,7 +693,10 @@ private struct TerminalContent: View {
                 Button { showingFiles = true } label: { Label("common.files_sftp", systemImage: "folder") }
             }
             if let h = host, !h.isTelnet, !session.isTelnet {
-                Button { tunnelsHost = h } label: { Label("common.tunnels", systemImage: "point.3.connected.trianglepath.dotted") }
+                Button {
+                    tunnelPort = nil
+                    tunnelsHost = h
+                } label: { Label("common.tunnels", systemImage: "point.3.connected.trianglepath.dotted") }
                 if opsApi != nil {
                     Button { monitorOpen.toggle() } label: { Label("ops.monitor", systemImage: "waveform.path.ecg") }
                     Button { opsOpen = true } label: { Label("ops.short", systemImage: "shippingbox") }

@@ -490,10 +490,10 @@ struct TaskView: View {
     @State private var task: AiTask?
     @State private var message = ""
     @State private var providers: AiProviders?
-    @State private var providerKey: String?
-    @State private var providerModel: String?
-    @State private var effort: String?
-    @State private var providerDirty = false
+    /// Provider, model and effort.
+    @State private var pick = AiPick()
+    /// A message or a retry on its way.
+    @State private var sending = false
     @State private var error: String?
     @State private var problem: AiAccessProblem?
     @State private var savingRunbook = false
@@ -503,6 +503,8 @@ struct TaskView: View {
     @FocusState private var typing: Bool
 
     private var api: AccountApi { model.core.api(for: accountId) }
+    /// The server lets a conversation change its AI and retry its last answer (0.8).
+    private var aiV2: Bool { E2eeBook.shared.aiV2(accountId ?? account.current?.id) }
 
     var body: some View {
         Group {
@@ -609,35 +611,11 @@ struct TaskView: View {
                 .font(.footnote)
                 .padding(.horizontal, 12).padding(.vertical, 6)
             }
-            AiQuickModelBar(
-                providers: providers,
-                providerKey: providerKey,
-                providerModel: providerModel,
-                effort: effort,
-                onRetry: (task != nil && task?.isActive != true) ? {
-                    let spec = NewAiTask.provider(providerKey, model: providerModel)
-                    let chosenEffort = effort
-                    problem = nil
-                    Task {
-                        do {
-                            task = try await api.retryAiTask(taskId: taskId, provider: spec, effort: chosenEffort)
-                            providerDirty = false
-                        } catch {
-                            if let p = AiAccessProblem(error) {
-                                problem = p
-                            } else {
-                                self.error = userMessage(error)
-                            }
-                        }
-                    }
-                } : nil
-            ) { key, model, eff in
-                providerKey = key
-                providerModel = model
-                effort = eff
-                providerDirty = true
+            if aiV2 {
+                AiQuickModelBar(providers: providers, pick: $pick, allEfforts: true,
+                                onRetry: task.map { !$0.isActive } == true && !sending ? { retry() } : nil)
+                    .padding(.horizontal, 8).padding(.top, 6)
             }
-            .padding(.horizontal, 8).padding(.top, 6)
             HStack(spacing: 8) {
                 TextField("common.reply_placeholder", text: $message)
                     .textFieldStyle(.roundedBorder)
@@ -645,7 +623,7 @@ struct TaskView: View {
                     .submitLabel(.send)
                     .onSubmit(send)
                 Button(action: send) { Image(systemName: "paperplane.fill") }
-                    .disabled(message.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(message.trimmingCharacters(in: .whitespaces).isEmpty || sending)
                     .accessibilityLabel("copilot.send")
             }
             .padding(8)
@@ -690,11 +668,7 @@ struct TaskView: View {
         do {
             let loaded = try await api.getAiTask(taskId: taskId)
             task = loaded
-            if !providerDirty && providerKey == nil && !loaded.provider.isEmpty && loaded.provider != "auto" {
-                let parts = loaded.provider.components(separatedBy: "::")
-                providerKey = parts.first
-                providerModel = parts.count > 1 && !parts[1].isEmpty ? parts[1] : nil
-            }
+            pick.follow(spec: loaded.provider, effort: loaded.effort)
         } catch {
             self.error = userMessage(error)
         }
@@ -702,28 +676,35 @@ struct TaskView: View {
 
     private func send() {
         let text = message.trimmingCharacters(in: .whitespaces)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty, !sending else { return }
         message = ""
         problem = nil
-        let sendWithOptions = providerDirty
-        let spec = NewAiTask.provider(providerKey, model: providerModel)
-        let chosenEffort = effort
+        post({ try await api.sendAiMessage(taskId: taskId, text: text, $0) }) {
+            // Not lost: back in the field to send it again.
+            if message.isEmpty { message = text }
+        }
+    }
+
+    /// Asks for the last answer again, with the AI chosen now.
+    private func retry() {
+        problem = nil
+        post { try await api.retryAiTask(taskId: taskId, $0) }
+    }
+
+    private func post(_ request: @escaping (AiPick.Change?) async throws -> AiTask, failed: @escaping () -> Void = {}) {
+        let picked = pick
+        sending = true
         Task {
+            defer { sending = false }
             do {
-                if sendWithOptions {
-                    task = try await api.sendAiMessageWithOptions(taskId: taskId, text: text, provider: spec, effort: chosenEffort)
-                    providerDirty = false
-                } else {
-                    task = try await api.sendAiMessage(taskId: taskId, text: text)
-                }
+                let t = try await request(picked.change)
+                // Unless another one was chosen while it was being sent.
+                if pick == picked { pick.sent() }
+                pick.follow(spec: t.provider, effort: t.effort)
+                task = t
             } catch {
-                // Not lost: back in the field to send it again.
-                if message.isEmpty { message = text }
-                if let p = AiAccessProblem(error) {
-                    problem = p
-                } else {
-                    self.error = userMessage(error)
-                }
+                failed()
+                if let p = AiAccessProblem(error) { problem = p } else { self.error = userMessage(error) }
             }
         }
     }

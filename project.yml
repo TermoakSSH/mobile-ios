@@ -34,7 +34,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.7.0"
+    MARKETING_VERSION: "0.8.0"
     CURRENT_PROJECT_VERSION: "18"
 
 targets:
@@ -151,6 +151,9 @@ targets:
       - path: Termoak/Model/E2eeRules.swift
       - path: Termoak/Model/SsoRules.swift
       - path: Termoak/Model/AuditRules.swift
+      - path: Termoak/Model/OpsRules.swift
+      - path: Termoak/Model/CloudRules.swift
+      - path: Termoak/Model/SyntaxHighlight.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

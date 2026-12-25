@@ -37,6 +37,7 @@ final class E2eeBook: ObservableObject {
         var e2ee: Bool
         var sso: Bool
         var audit: AuditRules.Features?
+        var server08 = ServerFeatures08()
     }
 
     @Published private(set) var features: [String: Features] = [:]
@@ -55,12 +56,19 @@ final class E2eeBook: ObservableObject {
     static func parseFeatures(_ info: String) -> Features {
         guard let d = info.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
               let f = o["features"] as? [String: Any] else { return Features(e2ee: false, sso: false, audit: nil) }
-        return Features(e2ee: f["e2ee"] as? Bool ?? false, sso: f["sso"] as? Bool ?? false, audit: AuditRules.features(info))
+        return Features(e2ee: f["e2ee"] as? Bool ?? false, sso: f["sso"] as? Bool ?? false, audit: AuditRules.features(info),
+                        server08: ServerFeatures08(f))
     }
 
     func supported(_ accountId: String?) -> Bool { accountId.flatMap { features[$0]?.e2ee } ?? false }
     func ssoSupported(_ accountId: String?) -> Bool { accountId.flatMap { features[$0]?.sso } ?? false }
     func audit(_ accountId: String?) -> AuditRules.Features? { accountId.flatMap { features[$0]?.audit } }
+    /// Monitor and operations of the account's hosts (server 0.8).
+    func ops(_ accountId: String?) -> Bool { accountId.flatMap { features[$0]?.server08.ops } ?? false }
+    /// Cloud integrations (server 0.8, if its owner has them on).
+    func cloud(_ accountId: String?) -> Bool { accountId.flatMap { features[$0]?.server08.cloud } ?? false }
+    /// A conversation can change its AI and retry its last answer (server 0.8).
+    func aiV2(_ accountId: String?) -> Bool { accountId.flatMap { features[$0]?.server08.aiV2 } ?? false }
     var anySupported: Bool { features.values.contains { $0.e2ee || $0.sso || $0.audit != nil } }
     var supportedAccounts: [String] { features.filter { $0.value.e2ee }.map(\.key).sorted() }
 

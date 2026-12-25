@@ -35,8 +35,12 @@ struct FilesScreen: View {
     /// File highlighted with a hardware keyboard (by path).
     @State private var cursor: String?
     @ObservedObject private var keyboard = HardwareKeyboard.shared
+    /// A log file being followed (servers with operations of a host).
+    @State private var following: RemoteFile?
+    private let ops: HostOpsApi?
 
-    init(core: TermoakCore, title: String, source: FileBrowser.Source) {
+    init(core: TermoakCore, title: String, source: FileBrowser.Source, ops: HostOpsApi? = nil) {
+        self.ops = ops
         _browser = StateObject(wrappedValue: FileBrowser(core: core, title: title, source: source))
     }
 
@@ -196,6 +200,9 @@ struct FilesScreen: View {
             }
             .sheet(item: $editingText) { e in
                 TextFileEditor(file: e) { text in try await browser.saveText(text, to: e.path) }
+            }
+            .sheet(item: Binding(get: { following.map(IdentifiableFile.init) }, set: { following = $0?.file })) { e in
+                if let ops { HostOpsSheet(api: ops, title: browser.title, file: e.file.path) }
             }
             .sheet(isPresented: $pickingPhotos) {
                 PhotoPicker { urls in browser.pickedForUpload(urls) }.ignoresSafeArea()
@@ -476,6 +483,9 @@ struct FilesScreen: View {
             Button { startSelection(f) } label: { Label("files.select", systemImage: "checkmark.circle") }
             if f.kind == .file {
                 Button { edit(f) } label: { Label("files.edit", systemImage: "square.and.pencil") }
+                if ops != nil {
+                    Button { following = f } label: { Label("ops.follow_file", systemImage: "text.append") }
+                }
             }
             Button { showingInfo = f } label: { Label("files.info", systemImage: "info.circle") }
             Button { name = f.name; renaming = f } label: { Label("common.rename", systemImage: "pencil") }
@@ -943,7 +953,8 @@ private struct TextFileEditor: View {
     @State private var saving = false
     @State private var error: String?
     @State private var discarding = false
-    @State private var previewHighlighted = false
+    /// Reading it with colours instead of editing it.
+    @State private var coloured = false
 
     private var changed: Bool { text != file.text }
 
@@ -955,14 +966,8 @@ private struct TextFileEditor: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(8)
                 }
-                if previewHighlighted {
-                    ScrollView {
-                        Text(SyntaxHighlight.attributed(text, filename: file.name))
-                            .font(.system(.footnote, design: .monospaced))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .textSelection(.enabled)
-                            .padding(12)
-                    }
+                if coloured {
+                    ColouredText(text: text, name: file.name)
                 } else {
                     TextEditor(text: $text)
                         .font(.system(.footnote, design: .monospaced))
@@ -977,12 +982,10 @@ private struct TextFileEditor: View {
                     Button("common.cancel") { if changed { discarding = true } else { dismiss() } }
                 }
                 ToolbarItemGroup(placement: .confirmationAction) {
-                    Button {
-                        previewHighlighted.toggle()
-                    } label: {
-                        Image(systemName: previewHighlighted ? "pencil" : "paintbrush")
+                    if coloured || SyntaxHighlight.colours(text, filename: file.name) {
+                        Button { coloured.toggle() } label: { Image(systemName: coloured ? "pencil" : "paintbrush") }
+                            .accessibilityLabel(coloured ? Text("files.edit") : Text("ops.highlight"))
                     }
-                    .accessibilityLabel("ops.highlight")
                     Button(action: write) {
                         if saving { ProgressView() } else { Text("common.save") }
                     }
@@ -1011,6 +1014,58 @@ private struct TextFileEditor: View {
             } catch {
                 self.error = userMessage(error)
             }
+        }
+    }
+}
+
+/// The text of a code or settings file with its parts in colour, to read it.
+private struct ColouredText: View {
+    let text: String
+    let name: String
+    @State private var lines: [AttributedString]?
+
+    var body: some View {
+        ScrollView {
+            if let lines {
+                LazyVStack(alignment: .leading, spacing: 1) {
+                    ForEach(lines.indices, id: \.self) { i in
+                        Text(lines[i]).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
+                    }
+                }
+                .font(.system(.footnote, design: .monospaced))
+                .padding(12)
+            } else {
+                ProgressView().padding()
+            }
+        }
+        .task(id: text) {
+            let (text, name) = (self.text, self.name)
+            let done = await Task.detached { Self.colour(text, name) }.value
+            if !Task.isCancelled { lines = done }
+        }
+    }
+
+    nonisolated private static func colour(_ text: String, _ name: String) -> [AttributedString] {
+        let lang = SyntaxHighlight.language(name)
+        return text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n").map { line in
+            // An empty line keeps its height.
+            if line.isEmpty { return AttributedString(" ") }
+            return SyntaxHighlight.tokens(line, lang).reduce(into: AttributedString()) { out, token in
+                var part = AttributedString(token.text)
+                if let c = color(token.kind) { part.foregroundColor = c }
+                out += part
+            }
+        }
+    }
+
+    nonisolated private static func color(_ kind: SyntaxHighlight.Kind) -> Color? {
+        switch kind {
+        case .plain: return nil
+        case .comment: return .secondary
+        case .string: return Brand.green
+        case .keyword: return Color(.systemPurple)
+        case .number: return Color(.systemOrange)
+        case .key: return Brand.blue
         }
     }
 }

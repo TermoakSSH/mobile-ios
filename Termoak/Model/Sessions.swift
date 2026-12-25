@@ -1203,8 +1203,16 @@ final class ServerTerminal: TerminalSession {
     private(set) var closeReason: String?
     /// The first `hello` arrived (who you are is known).
     private var greeted = false
-    /// Silent auto-reconnect attempts on transient network drops (Wi-Fi ↔ cellular).
-    private var autoRetries = 0
+    /// The attachment in use or being opened (`nil`: detached): what still
+    /// arrives from an earlier one is ignored.
+    private var listener: ServerListener?
+    /// Attempts to attach again after losing the connection (Wi-Fi ↔
+    /// cellular; the engine tried for a while first).
+    private var retries = 0
+    /// Attaching again: the whole history comes, in place of what is on screen.
+    private var resetOnHello = false
+    /// Closed because the connection was lost: the session may still be there.
+    private var lost = false
     private var userDisconnected = false
     private var retryTask: Task<Void, Never>?
     /// Last size of the view: sent only while you can write.
@@ -1269,10 +1277,12 @@ final class ServerTerminal: TerminalSession {
             state = .connecting(String(localized: "terminal.state.connecting_server"))
         }
         greeted = false
+        lost = false
         let listener = ServerListener(session: self)
+        self.listener = listener
         let (cols, rows) = size
         task = Task {
-            defer { task = nil }
+            defer { if self.listener === listener || self.listener == nil { task = nil } }
             do {
                 let h: ServerTerminalHandle
                 if let link {
@@ -1282,7 +1292,6 @@ final class ServerTerminal: TerminalSession {
                     case .guest(let name):
                         h = try await joinSharedSessionAs(serverUrl: link.server, token: link.token, name: name, listener: listener)
                     }
-                    sessionId = h.sessionId()
                 } else {
                     let id: String
                     if let sessionId {
@@ -1300,29 +1309,76 @@ final class ServerTerminal: TerminalSession {
                             id = unlock ? try await core.openServerSessionUnlocked(hostId: hostId, cols: cols, rows: rows, title: label, record: record).id
                                 : try await core.openServerSession(hostId: hostId, cols: cols, rows: rows, title: label, record: record).id
                         }
+                        // From here on it exists: another attempt attaches to it.
                         sessionId = id
                     } else {
                         return
                     }
                     h = try await core.api(for: accountId).attachServerSession(sessionId: id, listener: listener)
                 }
+                guard self.listener === listener else {
+                    // Closed (or started again) meanwhile.
+                    h.detach()
+                    return
+                }
+                sessionId = h.sessionId()
                 handle = h
                 syncSeat()
                 sendSize()
                 if canWrite { _ = view.becomeFirstResponder() }
             } catch {
+                guard self.listener === listener else { return }
+                self.listener = nil
+                task = nil
+                lost = Reattach.worthRetrying(error)
+                if lost && retry() { return }
                 noteAccessError(error)
                 state = .closed(userMessage(error))
             }
         }
     }
 
+    /// Attaches again in a while, after losing the connection. `false`: there
+    /// is no session to go back to, or it was tried enough.
+    private func retry() -> Bool {
+        guard !userDisconnected, sessionId != nil, ended == nil, closeReason == nil,
+              let wait = Reattach.seconds(retries + 1) else { return false }
+        retries += 1
+        resetOnHello = true
+        drop()
+        state = .connecting(String(localized: "terminal.state.reconnecting"))
+        retryTask?.cancel()
+        retryTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.start()
+        }
+        return true
+    }
+
+    /// The app came back: a session lost meanwhile is attached again.
+    func returned() {
+        guard lost, !userDisconnected, case .closed = state else { return }
+        retries = 0
+        resetOnHello = true
+        start()
+    }
+
+    private func drop() {
+        listener = nil
+        task?.cancel()
+        task = nil
+        handle?.detach()
+        handle = nil
+    }
+
     override func reconnect() {
         // Sent away for good: there is nothing to reconnect to.
         guard ended == nil else { return }
-        autoRetries = 0
+        retries = 0
         disconnect()
         userDisconnected = false
+        resetOnHello = false
         view.feed(text: "\u{1b}c")
         forgetLine()
         waiting = nil
@@ -1346,10 +1402,7 @@ final class ServerTerminal: TerminalSession {
         userDisconnected = true
         retryTask?.cancel()
         retryTask = nil
-        task?.cancel()
-        task = nil
-        handle?.detach()
-        handle = nil
+        drop()
     }
 
     /// Terminates the session on the server (for everyone).
@@ -1443,13 +1496,17 @@ final class ServerTerminal: TerminalSession {
         h.setName(name: String(n.prefix(40)))
     }
 
-    fileprivate func event(_ event: ServerTerminalEvent) {
+    fileprivate func event(_ event: ServerTerminalEvent, from source: ServerListener) {
+        guard source === listener else { return }
         switch event {
         case .hello(let session):
             greeted = true
-            autoRetries = 0
-            retryTask?.cancel()
-            retryTask = nil
+            retries = 0
+            if resetOnHello {
+                resetOnHello = false
+                view.feed(text: "\u{1b}c")
+                forgetLine()
+            }
             waiting = nil
             title = session.title.isEmpty ? nil : session.title
             access = session.access
@@ -1559,22 +1616,9 @@ final class ServerTerminal: TerminalSession {
             state = .closed(end.title)
         case .closed:
             if case .closed = state { break }
-            // Transient network drop (Wi-Fi ↔ 4G/5G): transparently re-attach
-            // to the persistent server session with backoff before closing.
-            if !userDisconnected, sessionId != nil, ended == nil, closeReason == nil, autoRetries < 6 {
-                autoRetries += 1
-                let delaysMs: [UInt64] = [800, 1500, 3000, 5000, 8000, 12000]
-                let delayMs = delaysMs[min(autoRetries - 1, delaysMs.count - 1)]
-                handle?.detach()
-                handle = nil
-                state = .connecting(String(localized: "terminal.state.connecting_server"))
-                retryTask?.cancel()
-                retryTask = Task { @MainActor [weak self] in
-                    try? await Task.sleep(nanoseconds: delayMs * 1_000_000)
-                    guard let self, !Task.isCancelled, !self.userDisconnected, self.ended == nil else { return }
-                    self.start()
-                }
-            } else {
+            if !retry() {
+                lost = !userDisconnected && ended == nil && closeReason == nil
+                drop()
                 state = .closed(String(localized: "terminal.state.server_session_closed"))
             }
         default:
@@ -1612,7 +1656,7 @@ private final class ServerListener: ServerTerminalListener, @unchecked Sendable 
     }
 
     func onEvent(event: ServerTerminalEvent) {
-        DispatchQueue.main.async { [weak session] in session?.event(event) }
+        DispatchQueue.main.async { [weak session] in session?.event(event, from: self) }
     }
 }
 
@@ -1844,12 +1888,15 @@ final class Sessions: ObservableObject {
         // knows the hosts of its own vaults.
         let c: Copilot
         if s is ServerTerminal {
-            c = Copilot(core: core.api(for: s.accountId))
+            let id = s.accountId
+            c = Copilot(core: core.api(for: id)) { [core] in id ?? core.currentAccount()?.id }
         } else {
             let current = core.currentAccount()?.id
             // The AI cannot run commands on a Telnet host from the server: it
             // only types in the terminal (shared through the relay).
-            c = Copilot(core: core, sendsHost: s.accountId != nil && s.accountId == current && !s.isTelnet)
+            c = Copilot(core: core, sendsHost: s.accountId != nil && s.accountId == current && !s.isTelnet) { [core] in
+                core.currentAccount()?.id
+            }
         }
         copilots[s.id] = c
         return c
@@ -2228,13 +2275,15 @@ final class Sessions: ObservableObject {
     }
 
     /// Back in the foreground: the terminals of this device that the
-    /// system cut meanwhile reconnect by themselves.
+    /// system cut meanwhile reconnect by themselves, and the server sessions
+    /// that were lost are attached again.
     func returnedToForeground() {
         endBackground()
         guard let leftAt else { return }
         self.leftAt = nil
         let away = Date().timeIntervalSince(leftAt)
         open.compactMap { $0 as? LocalTerminal }.forEach { $0.returned(after: away) }
+        open.compactMap { $0 as? ServerTerminal }.forEach { $0.returned() }
     }
 
     func endBackground() {

@@ -12,7 +12,7 @@ struct NewAiTask: Equatable {
     var prompt: String
     /// `provider` or `provider::model` (`nil`: the server's default).
     var provider: String?
-    /// `low`, `medium` or `high` (`nil`: the provider's default).
+    /// `low`, `medium`, `high`, and `xhigh` or `max` since 0.8 (`nil`: the provider's default).
     var effort: String?
     var hostIds: [String] = []
     /// Every host of this group (and its subgroups).
@@ -23,6 +23,8 @@ struct NewAiTask: Equatable {
     var fanOut = false
     /// A numbered plan to approve or edit before acting.
     var planFirst = false
+    /// The routine job it starts from (its id, server 0.8).
+    var profile: String?
 
     var cleanPrompt: String { prompt.trimmingCharacters(in: .whitespacesAndNewlines) }
     var cleanProvider: String? { provider.flatMap { $0.isEmpty ? nil : $0 } }
@@ -38,6 +40,72 @@ struct NewAiTask: Equatable {
         guard let model, !model.isEmpty else { return key }
         return "\(key)::\(model)"
     }
+}
+
+/// The AI chosen for a conversation. Once the conversation exists it shows
+/// what it uses, and only what the person changed is sent with the next
+/// message or retry: the rest stays as it is on the server.
+struct AiPick: Equatable {
+    /// `nil`: the server's default.
+    private(set) var provider: String?
+    /// `nil`: the provider's default.
+    private(set) var model: String?
+    private(set) var effort: String?
+    private var providerChosen = false
+    private var effortChosen = false
+
+    /// What was changed (`""`: back to the default; `nil`: as it is).
+    struct Change: Equatable {
+        var provider: String?
+        var effort: String?
+    }
+
+    /// `provider::model`, for a new conversation.
+    var spec: String? { NewAiTask.provider(provider, model: model) }
+
+    /// `nil`: nothing was changed.
+    var change: Change? {
+        guard providerChosen || effortChosen else { return nil }
+        return Change(provider: providerChosen ? spec ?? "" : nil, effort: effortChosen ? effort ?? "" : nil)
+    }
+
+    mutating func choose(provider: String?, model: String?, effort: String?) {
+        if provider != self.provider || model != self.model { providerChosen = true }
+        if effort != self.effort { effortChosen = true }
+        self.provider = provider
+        self.model = model
+        self.effort = effort
+    }
+
+    /// What the conversation uses (`spec`: its provider), unless something else is being chosen.
+    mutating func follow(spec: String?, effort: String?) {
+        func text(_ s: String?) -> String? { s.flatMap { $0.isEmpty ? nil : $0 } }
+        if !providerChosen {
+            let parts = (spec == "auto" ? "" : spec ?? "").components(separatedBy: "::")
+            provider = text(parts[0])
+            model = parts.count > 1 ? text(parts.dropFirst().joined(separator: "::")) : nil
+        }
+        if !effortChosen { self.effort = text(effort) }
+    }
+
+    /// The server has it: from now on the conversation says what it uses.
+    mutating func sent() {
+        providerChosen = false
+        effortChosen = false
+    }
+}
+
+/// The reasoning efforts (`nil`: the default), the last two since server 0.8.
+func aiEfforts(all: Bool) -> [String?] { [nil, "low", "medium", "high"] + (all ? ["xhigh", "max"] : []) }
+
+/// The routine jobs the app has its own texts for (others: the server's words).
+let aiKnownProfiles: Set<String> = ["security_audit", "web_logs", "docker_diag", "disk_cleanup", "systemd_debug"]
+
+/// The box after choosing a profile: what was typed stays, another profile's question does not.
+func aiProfilePrompt(typed: String, chosen: String?, all: [String]) -> String {
+    let isTheirs = all.contains(typed)
+    guard let chosen else { return isTheirs ? "" : typed }
+    return isTheirs || typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? chosen : typed
 }
 
 /// Why a provider can't be used, in the app's language by its stable code

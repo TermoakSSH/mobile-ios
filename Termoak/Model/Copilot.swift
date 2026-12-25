@@ -26,9 +26,14 @@ final class Copilot: ObservableObject {
     private let core: AccountApi
     /// The host is known to that account's server (the task can name it).
     private let sendsHost: Bool
+    /// The account of the terminal: what its server can do.
+    private let accountId: () -> String?
 
     @Published private(set) var task: AiTask? {
-        didSet { conversation = task.map(turns) ?? [] }
+        didSet {
+            conversation = task.map(turns) ?? []
+            if let task { pick.follow(spec: task.provider, effort: task.effort) }
+        }
     }
     /// The saved conversation of the task, already split into turns.
     @Published private(set) var conversation: [Turn] = []
@@ -36,12 +41,10 @@ final class Copilot: ObservableObject {
     @Published var mode: AiPermissionMode = .ask
     /// Available AI providers advertised by this account's server.
     @Published private(set) var providers: AiProviders?
-    /// Chosen provider key, optional model override and reasoning effort (`nil`: server default).
-    @Published var providerKey: String?
-    @Published var providerModel: String?
-    @Published var effort: String?
-    /// True after the user picks a different AI/model/effort mid-conversation.
-    private var providerDirty = false
+    /// Provider, model and effort.
+    @Published var pick = AiPick()
+    /// The routine job of a new conversation (its id), if one was chosen.
+    @Published private(set) var profile: String?
     @Published var draft = ""
     @Published private(set) var sending = false
     @Published var error: String?
@@ -102,10 +105,19 @@ final class Copilot: ObservableObject {
         case screen
     }
 
-    init(core: AccountApi, sendsHost: Bool = true) {
+    init(core: AccountApi, sendsHost: Bool = true, accountId: @escaping () -> String?) {
         self.core = core
         self.sendsHost = sendsHost
+        self.accountId = accountId
     }
+
+    /// The server lets a conversation change its AI and retry its last answer (0.8).
+    private var aiV2: Bool { E2eeBook.shared.aiV2(accountId()) }
+    /// Every effort can be chosen (0.8).
+    var allEfforts: Bool { aiV2 }
+    /// The AI can be chosen now: always before the first message.
+    var canPick: Bool { task == nil || aiV2 }
+    var canRetry: Bool { aiV2 && task != nil && !running && !sending }
 
     var status: AiTaskStatus? { liveStatus ?? task?.status }
 
@@ -148,7 +160,8 @@ final class Copilot: ObservableObject {
         taskSession = nil
         pendingMode = nil
         stopWhenCreated = false
-        providerDirty = false
+        // The next one starts with the AI of this one, not with its job.
+        profile = nil
         task = nil
         draft = ""
         error = nil
@@ -179,12 +192,11 @@ final class Copilot: ObservableObject {
         }
     }
 
-    /// Switches provider, model and/or effort for the next message (works mid-conversation).
-    func selectProvider(key: String?, model: String?, effort: String?) {
-        providerKey = key
-        providerModel = model
-        self.effort = effort
-        providerDirty = true
+    /// A routine job: its permissions and its question. `nil` leaves it.
+    func choose(_ p: AiProfile?, of all: [AiProfile]) {
+        profile = p?.id
+        if let p { mode = p.defaultMode }
+        draft = aiProfilePrompt(typed: draft, chosen: p?.texts.prompt, all: all.map(\.texts.prompt))
     }
 
     // ----- Context chips -----
@@ -272,9 +284,8 @@ final class Copilot: ObservableObject {
         let used = (lastCommand: chips.contains { $0.kind == .lastCommand } ? lastCommand : nil,
                     selection: chips.contains { $0.kind == .selection })
         let hostIds = sendsHost ? (session.hostId.map { [$0] } ?? []) : []
-        let spec = NewAiTask.provider(providerKey, model: providerModel)
-        let chosenEffort = effort
-        let sendWithOptions = providerDirty
+        let picked = pick
+        let job = profile
         let id = task?.id
         if id == nil {
             creating = true
@@ -307,12 +318,9 @@ final class Copilot: ObservableObject {
                         request = Copilot.withContext(context + text, screen: screen, name: name)
                     }
                     if sessionId == nil && screenHadSecrets { screenRedacted = true }
-                    if sendWithOptions {
-                        _ = try await core.sendAiMessageWithOptions(taskId: id, text: request, provider: spec, effort: chosenEffort)
-                        if gen == generation { providerDirty = false }
-                    } else {
-                        _ = try await core.sendAiMessage(taskId: id, text: request)
-                    }
+                    _ = try await core.sendAiMessage(taskId: id, text: request, picked.change)
+                    // Unless another one was chosen while it was being sent.
+                    if gen == generation && pick == picked { pick.sent() }
                     if gen == generation, let sessionId {
                         taskSession = sessionId
                         access = .terminal
@@ -322,9 +330,10 @@ final class Copilot: ObservableObject {
                         ? Copilot.withContext(context + text, screen: screen, name: name) : context + text
                     if sessionId == nil && screenHadSecrets { screenRedacted = true }
                     let t = try await core.createAiTask(request: AiTaskRequest(
-                        prompt: request, mode: mode, provider: spec, hostIds: hostIds, sessionId: sessionId, effort: chosenEffort))
+                        prompt: request, mode: mode, provider: picked.spec, hostIds: hostIds, sessionId: sessionId,
+                        effort: picked.effort, profile: job))
                     guard gen == generation else { return }
-                    providerDirty = false
+                    if pick == picked { pick.sent() }
                     taskSession = sessionId
                     access = sessionId == nil ? .screen : .terminal
                     task = t
@@ -403,21 +412,19 @@ final class Copilot: ObservableObject {
         }
     }
 
-    /// Rewinds the last assistant turn and retries it with the chosen
-    /// server-advertised provider, model and effort.
+    /// Asks for the last answer again, with the AI chosen now.
     func retry() {
-        guard let id = task?.id, !running, !sending else { return }
-        let spec = NewAiTask.provider(providerKey, model: providerModel)
-        let chosenEffort = effort
+        guard let id = task?.id, canRetry else { return }
+        let picked = pick
         let gen = generation
         sending = true
         error = nil
         Task {
             defer { if gen == generation { sending = false } }
             do {
-                _ = try await core.retryAiTask(taskId: id, provider: spec, effort: chosenEffort)
+                _ = try await core.retryAiTask(taskId: id, picked.change)
                 guard gen == generation else { return }
-                providerDirty = false
+                if pick == picked { pick.sent() }
                 await reload()
             } catch {
                 if gen == generation { fail(error) }

@@ -49,4 +49,51 @@ final class AiTasksTests: XCTestCase {
         XCTAssertEqual(CopilotChipLabel.lines("a\n\nb"), 3)
         XCTAssertEqual(CopilotChipLabel.lines("\n"), 0)
     }
+
+    // MARK: The AI of a conversation (0.8)
+
+    func testPickFollowsTheConversation() {
+        var p = AiPick()
+        XCTAssertNil(p.change)
+        p.follow(spec: "gemini::gemini-2.5-flash", effort: "high")
+        XCTAssertEqual(p.provider, "gemini")
+        XCTAssertEqual(p.model, "gemini-2.5-flash")
+        XCTAssertEqual(p.effort, "high")
+        // Nothing was changed: the message keeps the conversation's AI.
+        XCTAssertNil(p.change)
+        p.follow(spec: "auto", effort: nil)
+        XCTAssertNil(p.provider)
+        XCTAssertNil(p.effort)
+    }
+
+    func testPickSendsOnlyWhatChanged() {
+        var p = AiPick()
+        p.follow(spec: "claude", effort: "low")
+        p.choose(provider: "claude", model: nil, effort: "max")
+        XCTAssertEqual(p.change, AiPick.Change(provider: nil, effort: "max"))
+        p.choose(provider: "codex", model: "gpt", effort: "max")
+        XCTAssertEqual(p.change, AiPick.Change(provider: "codex::gpt", effort: "max"))
+        // Back to the defaults is a change too.
+        p.choose(provider: nil, model: nil, effort: nil)
+        XCTAssertEqual(p.change, AiPick.Change(provider: "", effort: ""))
+        // While choosing, what the server says does not undo it.
+        p.follow(spec: "claude", effort: "low")
+        XCTAssertNil(p.provider)
+        p.sent()
+        XCTAssertNil(p.change)
+        p.follow(spec: "claude", effort: "low")
+        XCTAssertEqual(p.provider, "claude")
+    }
+
+    func testEffortsAndProfiles() {
+        XCTAssertEqual(aiEfforts(all: false), [nil, "low", "medium", "high"])
+        XCTAssertEqual(aiEfforts(all: true).last, "max")
+        let all = ["Check the logs", "Free the disk"]
+        XCTAssertEqual(aiProfilePrompt(typed: "", chosen: all[0], all: all), all[0])
+        XCTAssertEqual(aiProfilePrompt(typed: all[0], chosen: all[1], all: all), all[1])
+        // What was typed stays; the question of the profile that is left does not.
+        XCTAssertEqual(aiProfilePrompt(typed: "my own", chosen: all[1], all: all), "my own")
+        XCTAssertEqual(aiProfilePrompt(typed: all[1], chosen: nil, all: all), "")
+        XCTAssertEqual(aiProfilePrompt(typed: "my own", chosen: nil, all: all), "my own")
+    }
 }

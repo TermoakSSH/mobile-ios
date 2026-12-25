@@ -4,7 +4,7 @@ import SwiftUI
 /// A new AI task (server 0.6, like the desktop): the request, the
 /// permissions, where it runs (some hosts, a group or a tag, and one
 /// conversation per host), "Plan before acting", and the provider, model
-/// and effort. It runs on the chosen account's server, with its hosts.
+/// and effort. With server 0.8, also the routine jobs. It runs on the chosen account's server, with its hosts.
 struct NewTaskView: View {
     /// The account whose server runs the task (`nil`: the current one).
     var accountId: String? = nil
@@ -25,6 +25,8 @@ struct NewTaskView: View {
     @State private var providerKey: String?
     @State private var providerModel: String?
     @State private var effort: String?
+    /// The routine job it starts from (its id).
+    @State private var profile: String?
     @State private var busy = false
     @State private var error: String?
     @State private var hosts: [SshHost] = []
@@ -32,10 +34,21 @@ struct NewTaskView: View {
     @FocusState private var typing: Bool
 
     private var api: AccountApi { model.core.api(for: accountId) }
+    /// The server knows every effort (0.8).
+    private var allEfforts: Bool { E2eeBook.shared.aiV2(accountId ?? model.account.current?.id) }
 
     var body: some View {
         NavigationView {
             Form {
+                if let profiles = providers?.profiles, !profiles.isEmpty {
+                    Section {
+                        AiProfileChips(profiles: profiles, chosen: profile) { p in
+                            profile = p?.id
+                            if let p { mode = p.defaultMode }
+                            prompt = aiProfilePrompt(typed: prompt, chosen: p?.texts.prompt, all: profiles.map(\.texts.prompt))
+                        }
+                    }
+                }
                 promptSection
                 modeSection
                 targetSection
@@ -192,10 +205,7 @@ struct NewTaskView: View {
                 .pickerStyle(.menu)
             }
             Picker("ai.effort", selection: $effort) {
-                Text("ai.effort.default").tag(String?.none)
-                Text("ai.effort.low").tag(Optional("low"))
-                Text("ai.effort.medium").tag(Optional("medium"))
-                Text("ai.effort.high").tag(Optional("high"))
+                ForEach(aiEfforts(all: allEfforts), id: \.self) { Text(verbatim: aiEffortTitle($0)).tag($0) }
             }
             .pickerStyle(.menu)
         } header: {
@@ -266,6 +276,7 @@ struct NewTaskView: View {
         var request = NewAiTask(prompt: prompt)
         request.provider = NewAiTask.provider(providerKey, model: providerModel)
         request.effort = effort
+        request.profile = profile
         switch target {
         case .hosts: request.hostIds = hosts.map(\.id).filter(selected.contains)
         case .group: request.groupId = groupId

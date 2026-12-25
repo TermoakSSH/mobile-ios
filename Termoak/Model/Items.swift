@@ -161,12 +161,16 @@ protocol AccountApi: AnyObject {
     func apiGet(path: String) async throws -> String
     func apiPost(path: String, bodyJson: String?) async throws -> String
     func apiDelete(path: String) async throws -> String
+    func apiRequest(method: HttpMethod, path: String, bodyJson: String?) async throws -> String
     // Typed AI of the engine 0.6.1 (no hand-written JSON).
     func decideApprovalWith(taskId: String, approvalId: String, decision: AiDecision) async throws
     func deleteAiTask(taskId: String) async throws
     func getRunbook(taskId: String) async throws -> TermoakFFI.AiRunbook
     func saveRunbook(taskId: String, vaultId: String?, name: String?) async throws -> Snippet
     func listAiProviders() async throws -> AiProviders
+    // Another AI for a message or a retry (server 0.8).
+    func sendAiMessageWith(taskId: String, text: String, choice: AiChoice) async throws -> AiTask
+    func retryAiTask(taskId: String, choice: AiChoice) async throws -> AiTask
     func aiExplain(text: String, question: String?, context: AiAssistContext?, provider: String?) async throws -> AiExplanation
     func aiSuggest(request: String, context: AiAssistContext?, provider: String?) async throws -> AiCommandSuggestion
 }

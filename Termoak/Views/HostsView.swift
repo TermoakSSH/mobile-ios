@@ -59,6 +59,8 @@ struct HostsView: View {
     @State private var managingAccounts = false
     @State private var showingVaults = false
     @State private var showingCloudSync = false
+    /// What the server of each account can do.
+    @ObservedObject private var serverBook = E2eeBook.shared
     @State private var notice: Notice?
     /// A short message at the bottom ("Address copied").
     @State private var toast: String?
@@ -227,8 +229,10 @@ struct HostsView: View {
                         if account.syncing {
                             ProgressView()
                         } else if account.list.contains(where: { $0.status == .active }) && isRoot {
-                            Button { showingCloudSync = true } label: { Image(systemName: "cloud") }
-                                .accessibilityLabel("cloud.title")
+                            if !cloudAccounts.isEmpty {
+                                Button { showingCloudSync = true } label: { Image(systemName: "cloud") }
+                                    .accessibilityLabel("cloud.title")
+                            }
                             Button { account.sync() } label: { Image(systemName: "arrow.triangle.2.circlepath") }
                                 .accessibilityLabel("settings.sync")
                         }
@@ -240,6 +244,11 @@ struct HostsView: View {
                     }
                 }
         }
+    }
+
+    /// Accounts whose server has cloud integrations (0.8).
+    private var cloudAccounts: [AccountInfo] {
+        account.list.filter { $0.status == .active && serverBook.cloud($0.id) }
     }
 
     private func withSheets<V: View>(_ view: V) -> some View {
@@ -279,16 +288,15 @@ struct HostsView: View {
                 .environmentObject(model).environmentObject(account)
         }
         .sheet(isPresented: $showingCloudSync, onDismiss: load) {
-            if let activeAcc = account.list.first(where: { $0.status == .active }) {
-                CloudSyncSheet(api: model.core.api(for: activeAcc.id)) {
-                    load()
-                    account.sync()
-                }
+            CloudSyncSheet(accounts: cloudAccounts) {
+                load()
+                account.sync()
             }
+            .environmentObject(model).environmentObject(account)
         }
         .fullScreenCover(item: Binding(get: { filesHost.map(SelectedHost.init) }, set: { filesHost = $0?.host })) { e in
-            FilesScreen(core: model.core, title: e.host.displayName,
-                        source: filesSource(e.host))
+            FilesScreen(core: model.core, title: e.host.displayName, source: filesSource(e.host),
+                        ops: HostOpsApi.of(e.host, core: model.core))
         }
         .sheet(item: Binding(get: { tunnelsHost.map(SelectedHost.init) }, set: { tunnelsHost = $0?.host }), onDismiss: load) { e in
             TunnelsView(host: e.host)

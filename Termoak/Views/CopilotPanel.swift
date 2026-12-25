@@ -258,6 +258,10 @@ struct CopilotPanel: View {
                 }
                 .buttonStyle(.plain)
             }
+            if let profiles = copilot.providers?.profiles, !profiles.isEmpty {
+                AiProfileChips(profiles: profiles, chosen: copilot.profile) { copilot.choose($0, of: profiles) }
+                    .padding(.top, 10)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 Text(String(localized: "common.permissions").uppercased()).font(.caption2.weight(.semibold)).foregroundColor(.secondary)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
@@ -322,14 +326,9 @@ struct CopilotPanel: View {
                 .accessibilityLabel("copilot.stop_ai")
             }
             chipsRow
-            AiQuickModelBar(
-                providers: copilot.providers,
-                providerKey: copilot.providerKey,
-                providerModel: copilot.providerModel,
-                effort: copilot.effort,
-                onRetry: (copilot.task != nil && !copilot.running && !copilot.sending) ? { copilot.retry() } : nil
-            ) { key, model, effort in
-                copilot.selectProvider(key: key, model: model, effort: effort)
+            if copilot.canPick {
+                AiQuickModelBar(providers: copilot.providers, pick: $copilot.pick, allEfforts: copilot.allEfforts,
+                                onRetry: copilot.canRetry ? { copilot.retry() } : nil)
             }
             field
         }
@@ -414,31 +413,67 @@ private struct ContextChipView: View {
     }
 }
 
-/// Compact quick picker for Provider, Model and Effort directly above a chat input
-/// (Copilot and AI Task detail). Offers only the providers advertised by the server.
+/// Name of a reasoning effort (`nil`: the default).
+func aiEffortTitle(_ value: String?) -> String {
+    switch value {
+    case nil: return String(localized: "ai.effort.default")
+    case "low"?: return String(localized: "ai.effort.low")
+    case "medium"?: return String(localized: "ai.effort.medium")
+    case "high"?: return String(localized: "ai.effort.high")
+    case "xhigh"?: return String(localized: "ai.effort.xhigh")
+    case "max"?: return String(localized: "ai.effort.max")
+    case let other?: return other
+    }
+}
+
+/// Routine jobs to start a conversation with (server 0.8): choosing one
+/// sets its permissions and its question; tapping it again leaves it.
+struct AiProfileChips: View {
+    let profiles: [AiProfile]
+    /// Its id.
+    let chosen: String?
+    let onChoose: (AiProfile?) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(String(localized: "ai.profiles").uppercased()).font(.caption2.weight(.semibold)).foregroundColor(.secondary)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(profiles, id: \.id) { p in
+                        let on = p.id == chosen
+                        Button { onChoose(on ? nil : p) } label: {
+                            Text(verbatim: p.texts.name)
+                                .font(.footnote.weight(on ? .semibold : .regular))
+                                .lineLimit(1)
+                                .padding(.horizontal, 10).padding(.vertical, 7)
+                                .background(on ? Color.accentColor.opacity(0.18) : Color(.tertiarySystemFill), in: Capsule())
+                                .foregroundColor(on ? .accentColor : .primary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+            }
+            if let p = profiles.first(where: { $0.id == chosen }) {
+                Text(verbatim: p.texts.text).font(.caption2).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// Provider, model and effort right above a chat box (the copilot and a
+/// task). Offers only the providers of the server.
 struct AiQuickModelBar: View {
     let providers: AiProviders?
-    let providerKey: String?
-    let providerModel: String?
-    let effort: String?
+    @Binding var pick: AiPick
+    /// The server knows every effort (0.8).
+    let allEfforts: Bool
     var onRetry: (() -> Void)? = nil
-    let onSelect: (String?, String?, String?) -> Void
 
     private var activeProvider: AiProvider? {
         guard let list = providers else { return nil }
-        if let key = providerKey {
-            return list.providers.first { $0.key == key }
-        }
+        if let key = pick.provider { return list.providers.first { $0.key == key } }
         return list.defaultEntry
-    }
-
-    private func effortLabel(_ value: String?) -> String {
-        switch value {
-        case "low": return String(localized: "ai.effort.low")
-        case "medium": return String(localized: "ai.effort.medium")
-        case "high": return String(localized: "ai.effort.high")
-        default: return String(localized: "ai.effort")
-        }
     }
 
     var body: some View {
@@ -446,91 +481,18 @@ struct AiQuickModelBar: View {
             let active = activeProvider
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    // Provider menu
+                    providerMenu(list, active)
+                    if let p = active, !p.models.isEmpty { modelMenu(p) }
                     Menu {
-                        Button {
-                            onSelect(nil, nil, effort)
-                        } label: {
-                            let label = list.defaultEntry.map { String(localized: "ai.provider_default_named \($0.label)") }
-                                ?? String(localized: "ai.provider_default")
-                            if providerKey == nil {
-                                Label(label, systemImage: "checkmark")
-                            } else {
-                                Text(label)
+                        ForEach(aiEfforts(all: allEfforts), id: \.self) { e in
+                            option(aiEffortTitle(e), chosen: pick.effort == e) {
+                                pick.choose(provider: pick.provider, model: pick.model, effort: e)
                             }
-                        }
-                        ForEach(list.shown, id: \.key) { p in
-                            Button {
-                                onSelect(p.key, nil, effort)
-                            } label: {
-                                let title = p.available ? p.label : String(localized: "ai.provider_unavailable \(p.label)")
-                                if providerKey == p.key {
-                                    Label(title, systemImage: "checkmark")
-                                } else {
-                                    Text(title)
-                                }
-                            }
-                            .disabled(!p.available)
                         }
                     } label: {
-                        pill(
-                            icon: "sparkles",
-                            text: active?.label ?? String(localized: "ai.provider_default"),
-                            accent: providerKey != nil
-                        )
-                    }
-                    .accessibilityLabel("ai.provider")
-
-                    // Model menu (when active provider advertises models)
-                    if let p = active, !p.models.isEmpty {
-                        Menu {
-                            Button {
-                                onSelect(providerKey, nil, effort)
-                            } label: {
-                                let label = p.defaultModel.map { String(localized: "ai.model_default_named \($0)") }
-                                    ?? String(localized: "ai.model_default")
-                                if providerModel == nil {
-                                    Label(label, systemImage: "checkmark")
-                                } else {
-                                    Text(label)
-                                }
-                            }
-                            ForEach(p.models, id: \.self) { m in
-                                Button {
-                                    onSelect(providerKey ?? p.key, m, effort)
-                                } label: {
-                                    if providerModel == m {
-                                        Label(m, systemImage: "checkmark")
-                                    } else {
-                                        Text(verbatim: m)
-                                    }
-                                }
-                            }
-                        } label: {
-                            pill(
-                                icon: "cpu",
-                                text: providerModel ?? p.defaultModel ?? String(localized: "ai.model_default"),
-                                accent: providerModel != nil
-                            )
-                        }
-                        .accessibilityLabel("ai.model")
-                    }
-
-                    // Effort menu
-                    Menu {
-                        effortOption(nil, title: String(localized: "ai.effort.default"))
-                        effortOption("low", title: String(localized: "ai.effort.low"))
-                        effortOption("medium", title: String(localized: "ai.effort.medium"))
-                        effortOption("high", title: String(localized: "ai.effort.high"))
-                    } label: {
-                        pill(
-                            icon: "speedometer",
-                            text: effortLabel(effort),
-                            accent: effort != nil
-                        )
+                        pill(icon: "speedometer", text: pick.effort.map(aiEffortTitle) ?? String(localized: "ai.effort"), accent: pick.effort != nil)
                     }
                     .accessibilityLabel("ai.effort")
-
                     if let onRetry {
                         Button(action: onRetry) {
                             HStack(spacing: 4) {
@@ -548,15 +510,44 @@ struct AiQuickModelBar: View {
         }
     }
 
-    private func effortOption(_ value: String?, title: String) -> some View {
-        Button {
-            onSelect(providerKey, providerModel, value)
-        } label: {
-            if effort == value {
-                Label(title, systemImage: "checkmark")
-            } else {
-                Text(title)
+    private func providerMenu(_ list: AiProviders, _ active: AiProvider?) -> some View {
+        Menu {
+            option(list.defaultEntry.map { String(localized: "ai.provider_default_named \($0.label)") } ?? String(localized: "ai.provider_default"),
+                   chosen: pick.provider == nil) {
+                pick.choose(provider: nil, model: nil, effort: pick.effort)
             }
+            ForEach(list.shown, id: \.key) { p in
+                option(p.available ? p.label : String(localized: "ai.provider_unavailable \(p.label)"), chosen: pick.provider == p.key) {
+                    pick.choose(provider: p.key, model: nil, effort: pick.effort)
+                }
+                .disabled(!p.available)
+            }
+        } label: {
+            pill(icon: "sparkles", text: active?.label ?? pick.provider ?? String(localized: "ai.provider_default"), accent: pick.provider != nil)
+        }
+        .accessibilityLabel("ai.provider")
+    }
+
+    private func modelMenu(_ p: AiProvider) -> some View {
+        Menu {
+            option(p.defaultModel.map { String(localized: "ai.model_default_named \($0)") } ?? String(localized: "ai.model_default"),
+                   chosen: pick.model == nil) {
+                pick.choose(provider: pick.provider, model: nil, effort: pick.effort)
+            }
+            ForEach(p.models, id: \.self) { m in
+                option(m, chosen: pick.model == m) {
+                    pick.choose(provider: pick.provider ?? p.key, model: m, effort: pick.effort)
+                }
+            }
+        } label: {
+            pill(icon: "cpu", text: pick.model ?? p.defaultModel ?? String(localized: "ai.model_default"), accent: pick.model != nil)
+        }
+        .accessibilityLabel("ai.model")
+    }
+
+    private func option(_ title: String, chosen: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            if chosen { Label(title, systemImage: "checkmark") } else { Text(verbatim: title) }
         }
     }
 

@@ -3790,13 +3790,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Default"
+            "value": "Default effort"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Por defecto"
+            "value": "Esfuerzo por defecto"
           }
         }
       }
@@ -45957,7 +45957,6 @@
       }
     },
     "ops.monitor": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -45974,24 +45973,22 @@
       }
     },
     "ops.monitor.loading": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reading host metrics…"
+            "value": "Reading CPU, RAM and disk over SSH…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leyendo métricas del host…"
+            "value": "Leyendo CPU, RAM y disco por SSH…"
           }
         }
       }
     },
     "ops.monitor.details": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46008,7 +46005,6 @@
       }
     },
     "ops.monitor.less": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46025,24 +46021,22 @@
       }
     },
     "ops.short": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ops"
+            "value": "Operations"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ops"
+            "value": "Operaciones"
           }
         }
       }
     },
     "ops.refresh": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46059,58 +46053,54 @@
       }
     },
     "ops.tab.tail": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logs (tail -f)"
+            "value": "Log file"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logs (tail -f)"
+            "value": "Archivo de log"
           }
         }
       }
     },
     "ops.docker.unavailable": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Docker or Podman not detected on this host."
+            "value": "Docker / Podman is not installed on this host."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se detectó Docker ni Podman en este host."
+            "value": "Docker / Podman no está instalado en este servidor."
           }
         }
       }
     },
     "ops.docker.empty": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No containers found."
+            "value": "No containers found on this host."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No hay contenedores."
+            "value": "No se encontraron contenedores en este servidor."
           }
         }
       }
     },
     "ops.docker.shell": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46127,7 +46117,6 @@
       }
     },
     "ops.action.start": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46144,7 +46133,6 @@
       }
     },
     "ops.action.stop": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46161,7 +46149,6 @@
       }
     },
     "ops.action.restart": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46178,7 +46165,6 @@
       }
     },
     "ops.logs.short": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46195,7 +46181,6 @@
       }
     },
     "ops.logs.filter": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46212,24 +46197,22 @@
       }
     },
     "ops.systemd.unavailable": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "systemd not detected on this host."
+            "value": "systemd is not active on this host."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se detectó systemd en este host."
+            "value": "systemd no está activo en este servidor."
           }
         }
       }
     },
     "ops.systemd.search": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46246,7 +46229,6 @@
       }
     },
     "ops.systemd.failed_only": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46263,24 +46245,22 @@
       }
     },
     "ops.tail.load": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Load tail"
+            "value": "Open"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cargar tail"
+            "value": "Abrir"
           }
         }
       }
     },
     "ops.tail.follow": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46297,41 +46277,38 @@
       }
     },
     "ops.highlight": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Syntax highlighting"
+            "value": "View with colors"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resaltado de sintaxis"
+            "value": "Ver con colores"
           }
         }
       }
     },
     "cloud.title": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cloud & Proxmox sync"
+            "value": "Cloud servers"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sync Cloud y Proxmox"
+            "value": "Servidores cloud"
           }
         }
       }
     },
     "cloud.provider": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46348,109 +46325,70 @@
       }
     },
     "cloud.name": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connection name"
+            "value": "Name"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nombre de conexión"
+            "value": "Nombre"
           }
         }
       }
     },
     "cloud.endpoint": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Endpoint URL"
+            "value": "Proxmox address"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "URL del endpoint"
+            "value": "Dirección de Proxmox"
           }
         }
       }
     },
     "cloud.token": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Access token"
+            "value": "API token"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Token de acceso"
+            "value": "Token de API"
           }
         }
       }
     },
     "cloud.add": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add integration"
+            "value": "Connect"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir integración"
-          }
-        }
-      }
-    },
-    "cloud.connections": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connections"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conexiones"
-          }
-        }
-      }
-    },
-    "cloud.empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No cloud or Proxmox integrations yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no hay integraciones de cloud ni Proxmox."
+            "value": "Conectar"
           }
         }
       }
     },
     "cloud.sync_now": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46461,13 +46399,12 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sincronizar"
+            "value": "Sincronizar ahora"
           }
         }
       }
     },
     "ops.tab.ports": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46484,7 +46421,6 @@
       }
     },
     "ops.tab.firewall": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46501,41 +46437,38 @@
       }
     },
     "ops.tab.cron": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cron"
+            "value": "Scheduled jobs"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cron"
+            "value": "Tareas programadas"
           }
         }
       }
     },
     "ops.ports.unavailable": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not inspect listening ports."
+            "value": "Could not inspect listening ports (ss/netstat/lsof not found)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron leer los puertos a la escucha."
+            "value": "No se pudieron leer los puertos (falta ss/netstat/lsof)."
           }
         }
       }
     },
     "ops.ports.empty": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46552,7 +46485,6 @@
       }
     },
     "ops.ports.search": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46569,58 +46501,54 @@
       }
     },
     "ops.ports.local_only": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Localhost only"
+            "value": "Only local ones"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo local"
+            "value": "Solo los locales"
           }
         }
       }
     },
     "ops.ports.local_badge": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "local"
+            "value": "this server only"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "local"
+            "value": "solo este servidor"
           }
         }
       }
     },
     "ops.ports.exposed_badge": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "public"
+            "value": "all interfaces"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "público"
+            "value": "todas las interfaces"
           }
         }
       }
     },
     "ops.ports.tunnel": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46637,24 +46565,22 @@
       }
     },
     "ops.firewall.unavailable": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No supported firewall detected (ufw / firewalld) or requires sudo."
+            "value": "No known firewall on this server (ufw, firewalld, nftables or iptables)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se detectó firewall compatible (ufw / firewalld) o requiere sudo."
+            "value": "Este servidor no tiene ningún cortafuegos conocido (ufw, firewalld, nftables o iptables)."
           }
         }
       }
     },
     "ops.firewall.empty": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46671,7 +46597,6 @@
       }
     },
     "ops.cron.empty": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46688,7 +46613,6 @@
       }
     },
     "ops.cron.search": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -46700,6 +46624,1814 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filtrar tareas programadas…"
+          }
+        }
+      }
+    },
+    "ai.effort.max": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máximo"
+          }
+        }
+      }
+    },
+    "ai.effort.xhigh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Very high"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muy alto"
+          }
+        }
+      }
+    },
+    "ai.profile.disk_cleanup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk space"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espacio en disco"
+          }
+        }
+      }
+    },
+    "ai.profile.disk_cleanup.prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find what is using the most disk space and suggest safe ways to free room."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encuentra qué ocupa más espacio en disco y propón formas seguras de liberarlo."
+          }
+        }
+      }
+    },
+    "ai.profile.disk_cleanup.text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What fills the disk, and how to free space safely."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué llena el disco y cómo liberar espacio sin riesgo."
+          }
+        }
+      }
+    },
+    "ai.profile.docker_diag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker"
+          }
+        }
+      }
+    },
+    "ai.profile.docker_diag.prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspect running and failed Docker containers, resource usage, and recent errors."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa los contenedores de Docker en marcha y los que han fallado, el uso de recursos y los errores recientes."
+          }
+        }
+      }
+    },
+    "ai.profile.docker_diag.text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Containers that fail or restart, their logs, limits and disk usage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenedores que fallan o se reinician, sus logs, límites y uso de disco."
+          }
+        }
+      }
+    },
+    "ai.profile.security_audit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security audit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auditoría de seguridad"
+          }
+        }
+      }
+    },
+    "ai.profile.security_audit.prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run a quick read-only security audit on this server and summarize the top risks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz una auditoría de seguridad rápida de este servidor, solo de lectura, y resume los riesgos principales."
+          }
+        }
+      }
+    },
+    "ai.profile.security_audit.text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open ports, SSH settings, failed sign-ins, users and pending security updates."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puertos abiertos, configuración de SSH, accesos fallidos, usuarios y actualizaciones de seguridad pendientes."
+          }
+        }
+      }
+    },
+    "ai.profile.systemd_debug": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed services"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicios con fallos"
+          }
+        }
+      }
+    },
+    "ai.profile.systemd_debug.prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check failed systemd services and recent journal errors, and help me fix them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa los servicios de systemd con fallos y los errores recientes del registro, y ayúdame a arreglarlos."
+          }
+        }
+      }
+    },
+    "ai.profile.systemd_debug.text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "systemd services that fail or restart in a loop, and their journal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicios de systemd que fallan o se reinician en bucle, y su registro."
+          }
+        }
+      }
+    },
+    "ai.profile.web_logs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web server logs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logs del servidor web"
+          }
+        }
+      }
+    },
+    "ai.profile.web_logs.prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the web server logs for recent 5xx errors or timeouts and explain the root cause."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca errores 5xx o tiempos de espera agotados recientes en los logs del servidor web y explica la causa."
+          }
+        }
+      }
+    },
+    "ai.profile.web_logs.text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4xx and 5xx errors, timeouts and slow requests in Nginx, Caddy or Apache."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Errores 4xx y 5xx, tiempos de espera agotados y peticiones lentas en Nginx, Caddy o Apache."
+          }
+        }
+      }
+    },
+    "ai.profiles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profiles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfiles"
+          }
+        }
+      }
+    },
+    "cloud.add_sub": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The token is stored encrypted on the server and never shown again. Read permission is enough."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El token se guarda cifrado en el servidor y no se vuelve a mostrar. Con permiso de lectura basta."
+          }
+        }
+      }
+    },
+    "cloud.add_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect a provider"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar un proveedor"
+          }
+        }
+      }
+    },
+    "cloud.default_user": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH user"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario SSH"
+          }
+        }
+      }
+    },
+    "cloud.delete": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar"
+          }
+        }
+      }
+    },
+    "cloud.delete_text %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” and its token are deleted. The hosts already added stay in the vault."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borran «%1$@» y su token. Los hosts ya añadidos se quedan en la bóveda."
+          }
+        }
+      }
+    },
+    "cloud.delete_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect this provider?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desconectar este proveedor?"
+          }
+        }
+      }
+    },
+    "cloud.edit_title %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar %1$@"
+          }
+        }
+      }
+    },
+    "cloud.empty_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No provider connected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún proveedor conectado"
+          }
+        }
+      }
+    },
+    "cloud.endpoint_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any node of the cluster. Port 8006 if you leave it out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cualquier nodo del clúster. Si no pones puerto, el 8006."
+          }
+        }
+      }
+    },
+    "cloud.endpoint_invalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write the address of the Proxmox server, such as https://pve.example.com:8006."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe la dirección del servidor Proxmox, por ejemplo https://pve.example.com:8006."
+          }
+        }
+      }
+    },
+    "cloud.every": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic sync"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización automática"
+          }
+        }
+      }
+    },
+    "cloud.every.days %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every %1$lld days"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada %1$lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cloud.every.hours %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every hour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every %1$lld hours"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada hora"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada %1$lld horas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cloud.every.minutes %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every minute"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Every %1$lld minutes"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada minuto"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Cada %1$lld minutos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cloud.every.off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only when you ask"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo cuando lo pidas"
+          }
+        }
+      }
+    },
+    "cloud.failing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con fallos"
+          }
+        }
+      }
+    },
+    "cloud.last_sync %lld %@": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld server, synced %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld servers, synced %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld servidor, sincronizado %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld servidores, sincronizados %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cloud.network": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private network"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red privada"
+          }
+        }
+      }
+    },
+    "cloud.network_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To reach a Proxmox that is not on the Internet. Its hosts will use this network too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para llegar a un Proxmox que no está en Internet. Sus hosts también usarán esta red."
+          }
+        }
+      }
+    },
+    "cloud.network_none": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None: it is on the Internet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna: está en Internet"
+          }
+        }
+      }
+    },
+    "cloud.never_synced": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not synced yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin sincronizar todavía"
+          }
+        }
+      }
+    },
+    "cloud.no_vault": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You need to be able to edit a vault to add servers to it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesitas poder editar una bóveda para añadirle servidores."
+          }
+        }
+      }
+    },
+    "cloud.report.ignored %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld server was not added because its host was deleted from the vault."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld servers were not added because their hosts were deleted from the vault."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld servidor no se ha añadido porque su host se borró de la bóveda."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld servidores no se han añadido porque sus hosts se borraron de la bóveda."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cloud.report.invalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "its name or address is not valid"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "su nombre o dirección no es válido"
+          }
+        }
+      }
+    },
+    "cloud.report.missing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No longer at the provider"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no están en el proveedor"
+          }
+        }
+      }
+    },
+    "cloud.report.missing_text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Their hosts stay in the vault: delete them if you no longer need them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus hosts siguen en la bóveda: bórralos si ya no los necesitas."
+          }
+        }
+      }
+    },
+    "cloud.report.no_address": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no address (off, or a VM without the guest agent)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sin dirección (apagado, o una VM sin el agente invitado)"
+          }
+        }
+      }
+    },
+    "cloud.report.skipped": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a host"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin host"
+          }
+        }
+      }
+    },
+    "cloud.report.title %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync of %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización de %1$@"
+          }
+        }
+      }
+    },
+    "cloud.required": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a name and an API token"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe un nombre y un token de API"
+          }
+        }
+      }
+    },
+    "cloud.saved": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provider connected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proveedor conectado"
+          }
+        }
+      }
+    },
+    "cloud.subtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the servers of your Hetzner Cloud, DigitalOcean, Vultr or Proxmox VE account as hosts of a vault."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén los servidores de tu cuenta de Hetzner Cloud, DigitalOcean, Vultr o Proxmox VE como hosts de una bóveda."
+          }
+        }
+      }
+    },
+    "cloud.sync_done %lld %lld %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld servers: %2$lld new, %3$lld updated"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld servidores: %2$lld nuevos, %3$lld actualizados"
+          }
+        }
+      }
+    },
+    "cloud.tag_prefix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiqueta"
+          }
+        }
+      }
+    },
+    "cloud.tls.accept": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trust it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confiar"
+          }
+        }
+      }
+    },
+    "cloud.tls.changed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The certificate of the Proxmox server is not the one you accepted. If nobody renewed it, someone may be intercepting the connection. Its SHA-256 fingerprint is now:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El certificado del servidor Proxmox no es el que aceptaste. Si nadie lo ha renovado, alguien puede estar interceptando la conexión. Su huella SHA-256 ahora es:"
+          }
+        }
+      }
+    },
+    "cloud.tls.text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Proxmox server uses a certificate that no authority signs, as it does by default. Check that this is its SHA-256 fingerprint:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor Proxmox usa un certificado que no firma ninguna autoridad, como hace por defecto. Comprueba que esta es su huella SHA-256:"
+          }
+        }
+      }
+    },
+    "cloud.tls.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trust this certificate?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Confiar en este certificado?"
+          }
+        }
+      }
+    },
+    "cloud.tls.where": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Proxmox: node → System → Certificates."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Proxmox: nodo → System → Certificates."
+          }
+        }
+      }
+    },
+    "cloud.token_help.digitalocean": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API → Tokens, with the droplet:read scope."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API → Tokens, con el permiso droplet:read."
+          }
+        }
+      }
+    },
+    "cloud.token_help.hetzner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project → Security → API tokens, with Read permission."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyecto → Security → API tokens, con permiso Read."
+          }
+        }
+      }
+    },
+    "cloud.token_help.proxmox": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datacenter → Permissions → API Tokens, with the PVEAuditor role: user@realm!name=secret"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datacenter → Permissions → API Tokens, con el rol PVEAuditor: usuario@realm!nombre=secreto"
+          }
+        }
+      }
+    },
+    "cloud.token_help.vultr": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account → API. Allow this server’s address in its Access Control."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account → API. Permite la dirección de este servidor en su Access Control."
+          }
+        }
+      }
+    },
+    "cloud.token_keep %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved (•••• %1$@); write another to replace it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado (•••• %1$@); escribe otro para cambiarlo"
+          }
+        }
+      }
+    },
+    "cloud.token_open": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crearlo"
+          }
+        }
+      }
+    },
+    "cloud.updated": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios guardados"
+          }
+        }
+      }
+    },
+    "cloud.vault": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bóveda"
+          }
+        }
+      }
+    },
+    "cloud.vault_gone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault you can no longer open"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bóveda que ya no puedes abrir"
+          }
+        }
+      }
+    },
+    "ops.action.unpause": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar"
+          }
+        }
+      }
+    },
+    "ops.confirm.lifeline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You may be connected through this service: without it, you could be left without access to the server."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que estés conectado a través de este servicio: sin él, podrías quedarte sin acceso al servidor."
+          }
+        }
+      }
+    },
+    "ops.confirm.restart_text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its connections are cut for a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus conexiones se cortan un momento."
+          }
+        }
+      }
+    },
+    "ops.confirm.restart_title %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart %1$@?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Reiniciar %1$@?"
+          }
+        }
+      }
+    },
+    "ops.confirm.stop_text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What it serves stops working until you start it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que ofrece deja de funcionar hasta que lo vuelvas a iniciar."
+          }
+        }
+      }
+    },
+    "ops.confirm.stop_title %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop %1$@?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Parar %1$@?"
+          }
+        }
+      }
+    },
+    "ops.cron.last %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last: %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última: %1$@"
+          }
+        }
+      }
+    },
+    "ops.cron.next %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima: %1$@"
+          }
+        }
+      }
+    },
+    "ops.docker.shell_ready": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The command is in the terminal: press Enter to run it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El comando está en el terminal: pulsa Intro para ejecutarlo"
+          }
+        }
+      }
+    },
+    "ops.docker.sudo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read with sudo: this user is not in the docker group."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se lee con sudo: este usuario no está en el grupo docker."
+          }
+        }
+      }
+    },
+    "ops.done.restart %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ restarted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ reiniciado"
+          }
+        }
+      }
+    },
+    "ops.done.start %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ started"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ iniciado"
+          }
+        }
+      }
+    },
+    "ops.done.stop %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ stopped"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ parado"
+          }
+        }
+      }
+    },
+    "ops.done.unpause %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ resumed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ reanudado"
+          }
+        }
+      }
+    },
+    "ops.failed %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "ops.firewall.active": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activo"
+          }
+        }
+      }
+    },
+    "ops.firewall.from %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde %1$@"
+          }
+        }
+      }
+    },
+    "ops.firewall.inactive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inactive"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inactivo"
+          }
+        }
+      }
+    },
+    "ops.firewall.needs_root": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This server has a firewall, but only root can read its rules. Connect as root, or allow sudo without a password."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este servidor tiene cortafuegos, pero solo root puede leer sus reglas. Conéctate como root o permite sudo sin contraseña."
+          }
+        }
+      }
+    },
+    "ops.follow_file": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow as a log"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir como log"
+          }
+        }
+      }
+    },
+    "ops.logs.copy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the lines"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar las líneas"
+          }
+        }
+      }
+    },
+    "ops.logs.empty": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lines."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin líneas."
+          }
+        }
+      }
+    },
+    "ops.monitor.close": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the monitor"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar el monitor"
+          }
+        }
+      }
+    },
+    "ops.monitor.disk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disco"
+          }
+        }
+      }
+    },
+    "ops.monitor.disks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discos"
+          }
+        }
+      }
+    },
+    "ops.monitor.load %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga %1$@"
+          }
+        }
+      }
+    },
+    "ops.monitor.stale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No answer: old data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin respuesta: datos antiguos"
+          }
+        }
+      }
+    },
+    "ops.monitor.top_processes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top processes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesos top"
+          }
+        }
+      }
+    },
+    "ops.monitor.uptime %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encendido %1$@"
+          }
+        }
+      }
+    },
+    "ops.show_more %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Show %1$lld more"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Show %1$lld more"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mostrar %1$lld más"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mostrar %1$lld más"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ops.systemd.empty": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No service matches."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún servicio coincide."
+          }
+        }
+      }
+    },
+    "ops.systemd.sudo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use sudo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar sudo"
+          }
+        }
+      }
+    },
+    "ops.tab.docker": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Containers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenedores"
+          }
+        }
+      }
+    },
+    "ops.tab.systemd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Services"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicios"
+          }
+        }
+      }
+    },
+    "ops.tail.hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write the path of a log file and open it. With Follow, new lines appear as they are written."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe la ruta de un archivo de log y ábrelo. Con Seguir, las líneas nuevas aparecen al escribirse."
+          }
+        }
+      }
+    },
+    "ops.timed_out %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is taking too long to answer: it may still finish. Refresh in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tarda demasiado en responder: puede que termine igualmente. Actualiza en un momento."
+          }
+        }
+      }
+    },
+    "ops.title %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operations · %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operaciones · %1$@"
+          }
+        }
+      }
+    },
+    "terminal.state.reconnecting": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnecting…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconectando…"
           }
         }
       }

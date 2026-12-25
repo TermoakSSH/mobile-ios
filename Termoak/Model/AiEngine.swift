@@ -47,7 +47,23 @@ extension NewAiTask {
     /// The engine's request with these permissions.
     func request(mode: AiPermissionMode) -> AiTaskRequest {
         AiTaskRequest(prompt: cleanPrompt, mode: mode, provider: cleanProvider, hostIds: hostIds,
-                      effort: cleanEffort, planFirst: planFirst, groupId: groupId, tag: cleanTag, fanOut: fanOut)
+                      effort: cleanEffort, planFirst: planFirst, groupId: groupId, tag: cleanTag, fanOut: fanOut,
+                      profile: profile)
+    }
+}
+
+extension AiPick.Change {
+    /// For the engine: a field left out stays as it is.
+    var choice: AiChoice { AiChoice(provider: provider, effort: effort) }
+}
+
+extension AiProfile {
+    /// Name, what it does and question: the app's, or the server's words if
+    /// the app does not know it.
+    var texts: (name: String, text: String, prompt: String) {
+        guard aiKnownProfiles.contains(id) else { return (label, description, starterPrompt) }
+        func t(_ end: String) -> String { NSLocalizedString("ai.profile.\(id)\(end)", comment: "") }
+        return (t(""), t(".text"), t(".prompt"))
     }
 }
 
@@ -72,6 +88,17 @@ extension AccountApi {
         try await decideApprovalWith(taskId: taskId, approvalId: approvalId, decision: choice.decision)
     }
 
+    /// Sends a message; what was changed of the AI goes with it.
+    func sendAiMessage(taskId: String, text: String, _ change: AiPick.Change?) async throws -> AiTask {
+        guard let change else { return try await sendAiMessage(taskId: taskId, text: text) }
+        return try await sendAiMessageWith(taskId: taskId, text: text, choice: change.choice)
+    }
+
+    /// Asks for the last answer again, with what was changed of the AI.
+    func retryAiTask(taskId: String, _ change: AiPick.Change?) async throws -> AiTask {
+        try await retryAiTask(taskId: taskId, choice: change?.choice ?? AiChoice())
+    }
+
     /// Creates a task with the options of server 0.6.
     func createAiTask(_ request: NewAiTask, mode: AiPermissionMode) async throws -> AiTask {
         try await createAiTask(request: request.request(mode: mode))
@@ -82,32 +109,5 @@ extension AccountApi {
     func saveRunbook(taskId: String, name: String) async throws -> Snippet {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return try await saveRunbook(taskId: taskId, vaultId: nil, name: n.isEmpty ? nil : n)
-    }
-
-    /// Sends a message on an existing task while switching its provider/model
-    /// and/or effort on the fly (server 0.8+; older servers ignore extra fields).
-    func sendAiMessageWithOptions(taskId: String, text: String, provider: String?, effort: String?) async throws -> AiTask {
-        let payload: [String: String] = [
-            "text": text,
-            "provider": provider ?? "",
-            "effort": effort ?? "",
-        ]
-        let data = try JSONSerialization.data(withJSONObject: payload)
-        let body = String(decoding: data, as: UTF8.self)
-        _ = try await apiPost(path: "/api/v1/ai/tasks/\(taskId)/messages", bodyJson: body)
-        return try await getAiTask(taskId: taskId)
-    }
-
-    /// Rewinds the last assistant turn and retries it with the chosen
-    /// server-advertised provider/model and effort (server 0.8+).
-    func retryAiTask(taskId: String, provider: String?, effort: String?) async throws -> AiTask {
-        let payload: [String: String] = [
-            "provider": provider ?? "",
-            "effort": effort ?? "",
-        ]
-        let data = try JSONSerialization.data(withJSONObject: payload)
-        let body = String(decoding: data, as: UTF8.self)
-        _ = try await apiPost(path: "/api/v1/ai/tasks/\(taskId)/retry", bodyJson: body)
-        return try await getAiTask(taskId: taskId)
     }
 }

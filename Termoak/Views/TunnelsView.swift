@@ -5,6 +5,8 @@ import SwiftUI
 /// stopping them, and their live statistics.
 struct TunnelsView: View {
     let host: SshHost
+    /// A listening port of the host: the tunnel to it is offered at once.
+    var port: ListeningPort?
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var tunnels: Tunnels
     @Environment(\.dismiss) private var dismiss
@@ -12,6 +14,7 @@ struct TunnelsView: View {
     @State private var list: [PortForward] = []
     @State private var editing: TunnelEdit?
     @State private var deleting: PortForward?
+    @State private var offered = false
 
     var body: some View {
         NavigationView {
@@ -56,7 +59,7 @@ struct TunnelsView: View {
                 }
             }
             .sheet(item: $editing, onDismiss: load) { e in
-                TunnelEditor(host: host, original: e.tunnel, startOnly: e.startOnly).environmentObject(tunnels)
+                TunnelEditor(host: host, original: e.tunnel, startOnly: e.startOnly, service: e.port).environmentObject(tunnels)
             }
             .sheet(item: $tunnels.prompt) { p in
                 AuthPromptView(prompt: p) { tunnels.prompt = nil }.interactiveDismissDisabled()
@@ -79,7 +82,14 @@ struct TunnelsView: View {
             } message: { Text(tunnels.error ?? "") }
         }
         .navigationViewStyle(.stack)
-        .onAppear(perform: load)
+        .onAppear {
+            load()
+            // Once: it appears again when the editor closes.
+            if let port, !offered {
+                offered = true
+                editing = TunnelEdit(tunnel: nil, startOnly: true, port: port)
+            }
+        }
     }
 
     private func row(_ f: PortForward) -> some View {
@@ -212,6 +222,8 @@ private struct TunnelEdit: Identifiable {
     let tunnel: PortForward?
     /// Start it without saving it.
     var startOnly = false
+    /// The port of the host it goes to.
+    var port: ListeningPort?
 }
 
 /// Create or edit a saved tunnel.
@@ -220,6 +232,8 @@ private struct TunnelEditor: View {
     let original: PortForward?
     /// Start it now without saving it (it goes away when stopped).
     var startOnly = false
+    /// A new one goes to this port of the host.
+    var service: ListeningPort?
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var tunnels: Tunnels
     @Environment(\.dismiss) private var dismiss
@@ -297,6 +311,12 @@ private struct TunnelEditor: View {
     }
 
     private func fill() {
+        if original == nil, let service {
+            name = service.process
+            port = String(OpsRules.localPort(service.port))
+            destination = OpsRules.tunnelDestination(service.address)
+            destinationPort = String(service.port)
+        }
         guard let f = original else { return }
         name = f.label
         kind = f.kind
