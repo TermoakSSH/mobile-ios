@@ -1,6 +1,7 @@
 import TermoakKit
 import Combine
 import CoreText
+import Network
 import SwiftTerm
 import SwiftUI
 import UIKit
@@ -39,12 +40,16 @@ class TerminalSession: NSObject, ObservableObject, Identifiable, TerminalViewDel
             case .connecting, .closed:
                 connectedAt = nil
                 latency = nil
+                silentSeconds = nil
             }
         }
     }
     /// Last round trip to the host in milliseconds (`nil`: unknown), shown
     /// in the bar while the terminal is on screen (`measureLatency`).
     @Published fileprivate(set) var latency: Double?
+    /// Seconds a Mosh terminal has been waiting for an answer of its host
+    /// (`nil`: all is well).
+    @Published fileprivate(set) var silentSeconds: Int?
     /// When the current connection was made (the time shown in Connections).
     private(set) var connectedAt: Date?
     /// Tab of a server session that was open at launch: it is not attached
@@ -152,6 +157,9 @@ class TerminalSession: NSObject, ObservableObject, Identifiable, TerminalViewDel
     var persistent: Bool { false }
     /// A Telnet terminal (unencrypted; no SFTP, tunnels or server sessions).
     var isTelnet: Bool { false }
+    /// A Mosh terminal (0.8): it goes on by itself through changes of
+    /// network and while the device sleeps.
+    var isMosh: Bool { false }
     /// Its latency can be measured (terminals of this device).
     var measuresLatency: Bool { false }
 
@@ -164,7 +172,9 @@ class TerminalSession: NSObject, ObservableObject, Identifiable, TerminalViewDel
         guard measuresLatency, state == .connected else { return }
         while !Task.isCancelled {
             await measureLatency()
-            try? await Task.sleep(nanoseconds: UInt64(Latency.interval * 1_000_000_000))
+            // Every second while they are counted.
+            let wait = silentSeconds == nil ? Latency.interval : 1
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
         }
     }
 
@@ -834,10 +844,21 @@ final class LocalTerminal: TerminalSession {
     private var endedByProgram = false
 
     /// The SSH connection of this terminal (for SFTP and tunnels without
-    /// reconnecting). Telnet terminals have none.
+    /// reconnecting). Telnet terminals have none, and a Mosh one may outlive
+    /// the connection it was started with.
     var connection: SshSession? {
         guard let h = handle, !h.isTelnet() else { return nil }
-        return h.session()
+        let session = h.session()
+        return session.sshClosed() ? nil : session
+    }
+
+    override var isMosh: Bool { mosh }
+    private var mosh = false
+
+    /// Another network, or back in the foreground: a Mosh terminal tells its
+    /// host at once.
+    func networkChanged() {
+        if mosh { handle?.networkChanged() }
     }
 
     override var isTelnet: Bool { telnet }
@@ -893,8 +914,10 @@ final class LocalTerminal: TerminalSession {
                                                        telnetAutoLogin: settings.telnetAutoLogin,
                                                        record: record, keyChanged: auth)
                 handle = h
+                mosh = h.isMosh()
                 recordingPath = h.recordingPath()
                 state = .connected
+                if let why = h.noMosh() { showFlash(MoshTexts.unavailable(host: label, why)) }
                 let (c, r) = size
                 try? h.resize(cols: c, rows: r)
                 // Tunnels go over SSH only.
@@ -935,6 +958,11 @@ final class LocalTerminal: TerminalSession {
     func returned(after away: TimeInterval) {
         guard connectedWhenLeaving, !asleep, refusal == nil else { return }
         connectedWhenLeaving = false
+        if mosh {
+            // It was never cut: closed means that its shell ended.
+            networkChanged()
+            return
+        }
         switch state {
         case .closed:
             if !endedByProgram { autoReconnect() }
@@ -971,8 +999,11 @@ final class LocalTerminal: TerminalSession {
     override func measureLatency() async {
         guard state == .connected, let h = handle else {
             latency = nil
+            silentSeconds = nil
             return
         }
+        silentSeconds = h.silentSecs().map(Int.init)
+        guard silentSeconds == nil else { return }
         let ms = try? await h.latencyMs(timeoutMs: Latency.timeoutMs)
         // Reconnected or closed meanwhile: that answer is old.
         guard handle === h, state == .connected else { return }
@@ -1107,6 +1138,7 @@ final class LocalTerminal: TerminalSession {
         task?.cancel()
         task = nil
         stopSharing()
+        mosh = false
         guard let h = handle else { return }
         handle = nil
         h.closeTerminal()
@@ -1729,6 +1761,8 @@ final class Sessions: ObservableObject {
     private var subscriptions: Set<AnyCancellable> = []
     /// A host changed here (its system detected): the lists reload.
     var onHostChanged: (() -> Void)?
+    /// Changes of network, for the Mosh terminals.
+    private let network = NWPathMonitor()
 
     init(core: TermoakCore, settings: AppSettings, tunnels: Tunnels) {
         self.core = core
@@ -1739,6 +1773,13 @@ final class Sessions: ObservableObject {
         tunnels.terminalConnection = { [weak self] hostId in
             self?.open.lazy.compactMap { ($0 as? LocalTerminal)?.connection(for: hostId) }.first
         }
+        network.pathUpdateHandler = { [weak self] path in
+            guard path.status == .satisfied else { return }
+            Task { @MainActor [weak self] in
+                self?.open.compactMap { $0 as? LocalTerminal }.forEach { $0.networkChanged() }
+            }
+        }
+        network.start(queue: .main)
         // A hardware keyboard attached or detached, or the setting changed.
         HardwareKeyboard.shared.$connected.removeDuplicates()
             .combineLatest(settings.$keyBarWithHardwareKeyboard.removeDuplicates())

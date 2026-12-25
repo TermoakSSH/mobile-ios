@@ -506,6 +506,7 @@ private struct TerminalContent: View {
             .padding(.leading, 4)
             placeBadge
             if session.isTelnet { TelnetBadge() }
+            if session.isMosh { MoshBadge() }
             TerminalNetworkVia(hostId: session.hostId, accountId: session.accountId, color: Brand.blue)
             if showsLatency { latencyBadge }
             if recordingPath != nil { recordingBadge }
@@ -576,13 +577,17 @@ private struct TerminalContent: View {
     /// Round trip to the host, like the desktop's: gray below 150 ms, amber
     /// below 400 ms, red above; "—" while unknown.
     private var latencyBadge: some View {
-        let text = Latency.text(session.latency)
-        let color: SwiftUI.Color
+        let silence = session.silentSeconds.map(MoshTexts.silence)
+        let text = silence ?? Latency.text(session.latency)
+        var color: SwiftUI.Color
         switch Latency.level(session.latency) {
         case .unknown, .good: color = .secondary
         case .fair: color = Brand.amber
         case .poor: color = Brand.red
         }
+        if silence != nil { color = Brand.amber }
+        let help = silence != nil ? Text("terminal.mosh.silent_tooltip \(session.label)")
+            : session.persistent ? Text("terminal.latency.tooltip_server") : Text("terminal.latency.tooltip_host \(session.label)")
         return Text(verbatim: text)
             .font(.caption2.weight(.semibold).monospacedDigit())
             .foregroundColor(color)
@@ -590,8 +595,8 @@ private struct TerminalContent: View {
             .padding(.horizontal, 6).padding(.vertical, 3)
             .background(color.opacity(0.12), in: Capsule())
             .fixedSize()
-            .help(session.persistent ? Text("terminal.latency.tooltip_server") : Text("terminal.latency.tooltip_host \(session.label)"))
-            .accessibilityLabel(Text("terminal.latency.accessibility \(text)"))
+            .help(help)
+            .accessibilityLabel(silence != nil ? help : Text("terminal.latency.accessibility \(text)"))
     }
 
     private var stateColor: SwiftUI.Color {
@@ -764,6 +769,7 @@ private struct TerminalContent: View {
                 return session.canWrite ? String(localized: "share.bar.you_have_control") : session.access.shareLabel
             }
             if session.isTelnet { return String(localized: "terminal.subtitle.telnet") }
+            if session.isMosh { return String(localized: "terminal.subtitle.mosh") }
             return session.persistent ? String(localized: "terminal.subtitle.server") : String(localized: "terminal.subtitle.local")
         case .closed: return session.ended?.title ?? String(localized: "terminal.disconnected")
         }
@@ -838,6 +844,8 @@ private struct TerminalContent: View {
     private var filesSource: FileBrowser.Source? {
         // Telnet terminals have no SFTP (`connection` is nil for them).
         if let local = session as? LocalTerminal, let c = local.connection { return .session(c) }
+        // A Mosh terminal that outlived its SSH connection: another one.
+        if session.isMosh, let h = session.hostId { return .connect(hostId: h, accountId: session.accountId) }
         if session is ServerTerminal, session.isOwner, let h = session.hostId { return .server(hostId: h, accountId: session.accountId) }
         return nil
     }

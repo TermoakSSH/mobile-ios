@@ -26,13 +26,14 @@ private struct FormProblems {
     var port: String?
     var keepalive: String?
     var env: String?
+    var moshPorts: String?
     var proxyHost: String?
     var proxyPort: String?
 
-    var isEmpty: Bool { firstField == nil && env == nil }
+    var isEmpty: Bool { firstField == nil && env == nil && moshPorts == nil }
 
     /// Some problem is inside the "Advanced" section.
-    var inAdvanced: Bool { keepalive != nil || env != nil || proxyHost != nil || proxyPort != nil }
+    var inAdvanced: Bool { keepalive != nil || env != nil || moshPorts != nil || proxyHost != nil || proxyPort != nil }
 
     /// The first field with a problem, to put the cursor there.
     var firstField: EditorField? {
@@ -155,6 +156,9 @@ struct HostEditor: View {
     @State private var clearProxyPassword = false
     @State private var agentForwarding = false
     @State private var keepalive = ""
+    /// Terminals over Mosh (0.8; `nil`: its group's, or SSH) and its UDP ports.
+    @State private var mosh: Bool?
+    @State private var moshPorts = ""
     @State private var term = ""
     @State private var startupSnippetId: String?
     @State private var envText = ""
@@ -695,6 +699,11 @@ struct HostEditor: View {
             Text("host_editor.connection.footer")
         }
 
+        if !telnet {
+            MoshFields(mosh: $mosh, ports: $moshPorts, inherited: inherited.mosh == true, inheritedPorts: inherited.moshPorts,
+                       indirect: !jumps.isEmpty || proxyKind != nil || networkId != nil, error: p.moshPorts)
+        }
+
         // SSH only: the startup snippet and the environment.
         if !telnet { sshSessionSections(p) }
 
@@ -777,6 +786,10 @@ struct HostEditor: View {
         let k = keepalive.trimmingCharacters(in: .whitespaces)
         if !telnet && !k.isEmpty && UInt32(k) == nil {
             p.keepalive = String(localized: "host_editor.error.keepalive")
+        }
+        let mp = moshPorts.trimmingCharacters(in: .whitespaces)
+        if !telnet && !mp.isEmpty && TermoakKit.moshPorts(text: mp) == nil {
+            p.moshPorts = String(localized: "mosh.error.ports")
         }
         if !telnet, case .failure(let e) = parseEnv(envText) {
             p.env = String(localized: "host_editor.error.env \(e.line)")
@@ -914,6 +927,8 @@ struct HostEditor: View {
         }
         agentForwarding = s.agentForwarding ?? false
         keepalive = s.keepaliveSecs.map(String.init) ?? ""
+        mosh = s.mosh
+        moshPorts = s.moshPorts ?? ""
         term = s.term ?? ""
         startupSnippetId = s.startupSnippetId
         envText = s.env.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "\n")
@@ -922,6 +937,7 @@ struct HostEditor: View {
         hadProxyPassword = (try? model.core.hostHasProxyPassword(id: h.id, accountId: h.accountId)) ?? false
         // It starts open if the host uses anything in it.
         showAdvanced = !jumps.isEmpty || s.proxy != nil || s.networkId != nil || agentForwarding || s.keepaliveSecs != nil
+            || s.mosh != nil || s.moshPorts != nil
             || s.startupSnippetId != nil || !s.env.isEmpty || recordSessions
             || !(s.term ?? "").trimmingCharacters(in: .whitespaces).isEmpty || s.theme != nil
     }
@@ -968,6 +984,8 @@ struct HostEditor: View {
         s.agentForwarding = agentForwarding && !telnet ? true : nil
         let k = keepalive.trimmingCharacters(in: .whitespaces)
         s.keepaliveSecs = k.isEmpty ? nil : UInt32(k)
+        s.mosh = telnet ? nil : mosh
+        s.moshPorts = telnet ? nil : TermoakKit.moshPorts(text: moshPorts)
         let t = term.trimmingCharacters(in: .whitespaces)
         s.term = t.isEmpty ? nil : t
         s.startupSnippetId = startupSnippetId

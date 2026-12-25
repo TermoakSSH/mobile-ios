@@ -211,6 +211,19 @@ struct TelnetBadge: View {
     }
 }
 
+/// "Mosh" next to the name of a terminal over it.
+struct MoshBadge: View {
+    var body: some View {
+        Text(verbatim: "Mosh")
+            .font(.caption2.weight(.semibold))
+            .lineLimit(1)
+            .foregroundColor(Brand.blue)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(Brand.blue.opacity(0.16), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .fixedSize()
+    }
+}
+
 /// Small gray capsule with a host tag.
 struct TagChip: View {
     let text: String

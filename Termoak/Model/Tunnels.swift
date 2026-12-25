@@ -105,8 +105,8 @@ final class Tunnels: ObservableObject {
     }
 
     private func connection(_ hostId: String, accountId: String?) async throws -> SshSession {
-        if let c = connections[hostId], !c.session.isClosed() { return c.session }
-        if let s = terminalConnection?(hostId), !s.isClosed() {
+        if let c = connections[hostId], !c.session.sshClosed() { return c.session }
+        if let s = terminalConnection?(hostId), !s.sshClosed() {
             connections[hostId] = (s, false)
             return s
         }

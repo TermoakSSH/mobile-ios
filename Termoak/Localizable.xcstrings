@@ -49627,6 +49627,310 @@
           }
         }
       }
+    },
+    "mosh.label": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh"
+          }
+        }
+      }
+    },
+    "mosh.inherit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group's, or SSH only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El del grupo, o solo SSH"
+          }
+        }
+      }
+    },
+    "mosh.on": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh when possible"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh si se puede"
+          }
+        }
+      }
+    },
+    "mosh.off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo SSH"
+          }
+        }
+      }
+    },
+    "mosh.on_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its terminals stay open when you change network or the device sleeps. The host needs mosh-server and a UDP port open; if it is not possible, an SSH terminal opens."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus terminales siguen abiertos aunque cambies de red o se duerma el dispositivo. El host necesita mosh-server y un puerto UDP abierto; si no se puede, se abre un terminal SSH."
+          }
+        }
+      }
+    },
+    "mosh.inherited_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From its group: Mosh when possible, else SSH."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De su grupo: Mosh si se puede; si no, SSH."
+          }
+        }
+      }
+    },
+    "mosh.off_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh keeps the terminal open when you change network or the device sleeps. The host needs mosh-server."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh mantiene el terminal abierto aunque cambies de red o se duerma el dispositivo. El host necesita mosh-server."
+          }
+        }
+      }
+    },
+    "mosh.route_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This host is reached through a jump host, a proxy or a private network, which do not carry UDP: an SSH terminal will open."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A este host se llega por un salto, un proxy o una red privada, que no llevan UDP: se abrirá un terminal SSH."
+          }
+        }
+      }
+    },
+    "mosh.ports": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UDP ports"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puertos UDP"
+          }
+        }
+      }
+    },
+    "mosh.ports_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A port (60001) or a range (60000:60010) open in the host's firewall. Empty: the group's, or Mosh's own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un puerto (60001) o un rango (60000:60010) abierto en el cortafuegos del host. Vacío: los del grupo, o los de Mosh."
+          }
+        }
+      }
+    },
+    "mosh.error.ports": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a UDP port (60001) or a range (60000:60010)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe un puerto UDP (60001) o un rango (60000:60010)"
+          }
+        }
+      }
+    },
+    "terminal.subtitle.mosh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh from this device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh desde este dispositivo"
+          }
+        }
+      }
+    },
+    "terminal.mosh.silent %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No answer for %lld s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin respuesta desde hace %lld s"
+          }
+        }
+      }
+    },
+    "terminal.mosh.silent_minutes %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No answer for %lld min"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin respuesta desde hace %lld min"
+          }
+        }
+      }
+    },
+    "terminal.mosh.silent_tooltip %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing arrives from %@. The terminal stays open and goes on by itself when the network comes back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No llega nada de %@. El terminal sigue abierto y continúa solo cuando vuelva la red."
+          }
+        }
+      }
+    },
+    "terminal.mosh.not_installed %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ has no mosh-server: opened over SSH. Install the mosh package on the host to use Mosh."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no tiene mosh-server: se ha abierto por SSH. Instala el paquete mosh en el host para usar Mosh."
+          }
+        }
+      }
+    },
+    "terminal.mosh.route %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is reached through a jump host, a proxy or a private network: opened over SSH, because Mosh needs direct UDP."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A %@ se llega por un salto, un proxy o una red privada: se ha abierto por SSH, porque Mosh necesita UDP directo."
+          }
+        }
+      }
+    },
+    "terminal.mosh.no_udp %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing arrives from UDP port %2$@ of %1$@: opened over SSH. Check its firewall."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No llega nada del puerto UDP %2$@ de %1$@: se ha abierto por SSH. Revisa su cortafuegos."
+          }
+        }
+      }
+    },
+    "terminal.mosh.failed %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh could not start on %1$@: opened over SSH. %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosh no ha podido arrancar en %1$@: se ha abierto por SSH. %2$@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

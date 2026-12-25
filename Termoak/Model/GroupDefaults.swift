@@ -19,6 +19,8 @@ extension HostSettings {
         s.theme = over.theme ?? theme
         s.recordSessions = over.recordSessions ?? recordSessions
         s.proxy = over.proxy ?? proxy
+        s.mosh = over.mosh ?? mosh
+        s.moshPorts = over.moshPorts ?? moshPorts
         return s
     }
 

@@ -1936,6 +1936,15 @@ private struct GroupEditor: View {
     @State private var keys: [SshKey] = []
     /// The groups of its vault (the network its parents give).
     @State private var groups: [HostGroup] = []
+    /// UDP ports for Mosh, as they are typed.
+    @State private var moshPorts = ""
+
+    private var moshPortsWrong: Bool {
+        !moshPorts.trimmingCharacters(in: .whitespaces).isEmpty && TermoakKit.moshPorts(text: moshPorts) == nil
+    }
+    private var parentDefaults: HostSettings {
+        HostSettings.inherited(groupId: original.parentId, groups: groups)
+    }
 
     /// A new top-level group: choose its vault.
     private var choosesPlace: Bool {
@@ -1949,6 +1958,8 @@ private struct GroupEditor: View {
                 if choosesPlace { PlacePicker(place: $place) }
                 Section { GroupColorPicker(color: $color) }
                 GroupDefaultsSection(settings: $defaults, identities: identities, keys: keys)
+                MoshFields(mosh: $defaults.mosh, ports: $moshPorts, inherited: parentDefaults.mosh == true,
+                           inheritedPorts: parentDefaults.moshPorts, error: moshPortsWrong ? String(localized: "mosh.error.ports") : nil)
                 // Private network (0.7) for the hosts inside: `nil` inherits the parent group's (or direct).
                 // Not where the team forbids private networks.
                 if account.gates(place.accountId, place.vaultId).networks || defaults.networkId != nil {
@@ -1977,6 +1988,7 @@ private struct GroupEditor: View {
                         g.name = name.trimmingCharacters(in: .whitespaces)
                         g.color = color
                         g.settings = defaults
+                        g.settings.moshPorts = TermoakKit.moshPorts(text: moshPorts)
                         if choosesPlace {
                             g.accountId = place.accountId
                             g.vaultId = place.vaultId
@@ -1991,12 +2003,13 @@ private struct GroupEditor: View {
                             self.error = userMessage(error)
                         }
                     }
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || moshPortsWrong)
                 }
             }
         }
         .onAppear {
             name = original.name
+            moshPorts = original.settings.moshPorts ?? ""
             color = original.color
             defaults = original.settings
             place = account.place(accountId: original.accountId, vaultId: original.vaultId)
